@@ -26,12 +26,15 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -59,8 +62,11 @@ import com.coderming.minevraphone.data.model.BlockedNumber
 import com.coderming.minevraphone.data.model.RecordingFile
 import com.coderming.minevraphone.data.model.ThemeMode
 import com.coderming.minevraphone.data.model.UserSettings
+import com.coderming.minevraphone.data.updater.ReleaseInfo
+import com.coderming.minevraphone.data.updater.UpdateUiState
 import com.coderming.minevraphone.ui.components.FormatUtils
 import com.coderming.minevraphone.ui.theme.CallAcceptGreen
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,6 +75,8 @@ fun SettingsScreen(
     isDefaultDialer: Boolean,
     blockedNumbers: List<BlockedNumber>,
     recordings: List<RecordingFile>,
+    currentAppVersion: String,
+    updateState: UpdateUiState,
     onBack: () -> Unit,
     onRequestDefaultDialer: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
@@ -78,7 +86,10 @@ fun SettingsScreen(
     onAutoRecordChange: (Boolean) -> Unit,
     onAddBlockedNumber: (String) -> Unit,
     onUnblockNumber: (String) -> Unit,
-    onDeleteRecording: (String) -> Unit
+    onDeleteRecording: (String) -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onDownloadUpdate: (ReleaseInfo) -> Unit,
+    onInstallUpdate: (File) -> Unit
 ) {
     var showAddBlockedDialog by remember { mutableStateOf(false) }
     var playingPath by remember { mutableStateOf<String?>(null) }
@@ -444,6 +455,102 @@ fun SettingsScreen(
                                         modifier = Modifier.padding(horizontal = 16.dp),
                                         color = MaterialTheme.colorScheme.outlineVariant
                                     )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // App Updates Section (GitHub Releases Self-Updater)
+            item {
+                SettingsSectionHeader(stringResource(R.string.settings_section_updates))
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.SystemUpdate,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.settings_current_version, currentAppVersion),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                val statusMsg = when (updateState) {
+                                    is UpdateUiState.Idle -> null
+                                    is UpdateUiState.Checking -> stringResource(R.string.settings_checking_updates)
+                                    is UpdateUiState.UpToDate -> stringResource(R.string.settings_up_to_date)
+                                    is UpdateUiState.Available -> stringResource(
+                                        R.string.settings_update_available,
+                                        updateState.release.versionName
+                                    )
+                                    is UpdateUiState.Downloading -> stringResource(
+                                        R.string.settings_downloading_update,
+                                        (updateState.progress * 100).toInt()
+                                    )
+                                    is UpdateUiState.ReadyToInstall -> stringResource(
+                                        R.string.settings_update_available,
+                                        updateState.release.versionName
+                                    )
+                                    is UpdateUiState.Error -> updateState.message
+                                }
+                                if (statusMsg != null) {
+                                    Text(
+                                        text = statusMsg,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        if (updateState is UpdateUiState.Downloading) {
+                            LinearProgressIndicator(
+                                progress = { updateState.progress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        when (updateState) {
+                            is UpdateUiState.Available -> {
+                                Button(
+                                    onClick = { onDownloadUpdate(updateState.release) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(18.dp)
+                                ) {
+                                    Text(stringResource(R.string.settings_download_update))
+                                }
+                            }
+                            is UpdateUiState.ReadyToInstall -> {
+                                Button(
+                                    onClick = { onInstallUpdate(updateState.apkFile) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(18.dp)
+                                ) {
+                                    Text(stringResource(R.string.settings_install_update))
+                                }
+                            }
+                            is UpdateUiState.Checking, is UpdateUiState.Downloading -> Unit
+                            else -> {
+                                FilledTonalButton(
+                                    onClick = onCheckForUpdates,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(18.dp)
+                                ) {
+                                    Text(stringResource(R.string.settings_check_updates))
                                 }
                             }
                         }

@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +86,8 @@ fun MainScreen(
     var detailTarget by remember { mutableStateOf<DetailTarget?>(null) }
     var editorTarget by remember { mutableStateOf<EditorTarget?>(null) }
 
+    val updateState by viewModel.updateState.collectAsState()
+
     when {
         showSettings -> {
             SettingsScreen(
@@ -92,6 +95,8 @@ fun MainScreen(
                 isDefaultDialer = isDefaultDialer,
                 blockedNumbers = uiState.blockedNumbers,
                 recordings = uiState.recordings,
+                currentAppVersion = viewModel.currentAppVersion,
+                updateState = updateState,
                 onBack = { showSettings = false },
                 onRequestDefaultDialer = onRequestDefaultDialer,
                 onThemeChange = viewModel::setThemeMode,
@@ -101,7 +106,10 @@ fun MainScreen(
                 onAutoRecordChange = viewModel::setAutoRecord,
                 onAddBlockedNumber = viewModel::blockNumber,
                 onUnblockNumber = viewModel::unblockNumber,
-                onDeleteRecording = viewModel::deleteRecording
+                onDeleteRecording = viewModel::deleteRecording,
+                onCheckForUpdates = viewModel::checkForUpdates,
+                onDownloadUpdate = viewModel::downloadUpdate,
+                onInstallUpdate = viewModel::installDownloadedUpdate
             )
         }
 

@@ -123,6 +123,17 @@
     <string name="settings_default_dialer_active">Minevra Phone varsayılan çeviriciniz</string>
     <string name="settings_default_dialer_inactive">Varsayılan telefon uygulaması yapmak için dokunun</string>
 
+    <!-- App Updates -->
+    <string name="settings_section_updates">Uygulama Güncellemeleri</string>
+    <string name="settings_current_version">Mevcut sürüm: v%1$s</string>
+    <string name="settings_check_updates">Güncellemeleri kontrol et</string>
+    <string name="settings_checking_updates">GitHub sürümleri kontrol ediliyor…</string>
+    <string name="settings_up_to_date">En güncel sürümü kullanıyorsunuz</string>
+    <string name="settings_update_available">Yeni sürüm mevcut: v%1$s</string>
+    <string name="settings_download_update">İndir ve Yükle</string>
+    <string name="settings_downloading_update">Güncelleme indiriliyor (%%%1$d)…</string>
+    <string name="settings_install_update">Güncellemeyi Yükle</string>
+
     <!-- Notifications -->
     <string name="channel_incoming_name">Gelen Aramalar</string>
     <string name="channel_ongoing_name">Devam Eden Aramalar</string>

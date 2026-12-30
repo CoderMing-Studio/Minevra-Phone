@@ -123,6 +123,17 @@
     <string name="settings_default_dialer_active">Minevra Phone is your default dialer</string>
     <string name="settings_default_dialer_inactive">Tap to set as default phone app</string>
 
+    <!-- App Updates -->
+    <string name="settings_section_updates">App Updates</string>
+    <string name="settings_current_version">Current version: v%1$s</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_checking_updates">Checking GitHub releases…</string>
+    <string name="settings_up_to_date">You are on the latest version</string>
+    <string name="settings_update_available">Update available: v%1$s</string>
+    <string name="settings_download_update">Download &amp; Install</string>
+    <string name="settings_downloading_update">Downloading update (%1$d%%)…</string>
+    <string name="settings_install_update">Install update</string>
+
     <!-- Notifications -->
     <string name="channel_incoming_name">Incoming Calls</string>
     <string name="channel_ongoing_name">Ongoing Calls</string>

@@ -14,6 +14,8 @@ import com.coderming.minevraphone.data.model.SimAccount
 import com.coderming.minevraphone.data.model.ThemeMode
 import com.coderming.minevraphone.data.model.UserSettings
 import com.coderming.minevraphone.data.repository.CallLogRepository
+import com.coderming.minevraphone.data.updater.ReleaseInfo
+import com.coderming.minevraphone.data.updater.UpdateUiState
 import com.coderming.minevraphone.data.util.T9Matcher
 import com.coderming.minevraphone.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +58,8 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     private val isLoading = MutableStateFlow(false)
 
     val settings: StateFlow<UserSettings> = container.settingsRepository.settings
+    val updateState: StateFlow<UpdateUiState> = container.appUpdateManager.state
+    val currentAppVersion: String = container.appUpdateManager.currentVersion
 
     val uiState: StateFlow<DialerUiState> = combine(
         combine(rawCallLogs, rawContacts, availableSims, blockedNumbers, recordings) { logs, contacts, sims, blocked, recs ->
@@ -297,6 +301,22 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun setHapticFeedback(enabled: Boolean) = container.settingsRepository.setHapticFeedbackEnabled(enabled)
     fun setT9Search(enabled: Boolean) = container.settingsRepository.setT9SearchEnabled(enabled)
     fun setAutoRecord(enabled: Boolean) = container.settingsRepository.setAutoRecordEnabled(enabled)
+
+    fun checkForUpdates() {
+        viewModelScope.launch {
+            container.appUpdateManager.checkForUpdates()
+        }
+    }
+
+    fun downloadUpdate(release: ReleaseInfo) {
+        viewModelScope.launch {
+            container.appUpdateManager.downloadUpdate(release)
+        }
+    }
+
+    fun installDownloadedUpdate(file: java.io.File) {
+        container.appUpdateManager.installApk(file)
+    }
 
     override fun onCleared() {
         container.dialerHelper.release()

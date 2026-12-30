@@ -6,6 +6,7 @@ import com.coderming.minevraphone.data.repository.CallLogRepository
 import com.coderming.minevraphone.data.repository.ContactsRepository
 import com.coderming.minevraphone.data.repository.SettingsRepository
 import com.coderming.minevraphone.data.repository.SimRepository
+import com.coderming.minevraphone.data.updater.AppUpdateManager
 import com.coderming.minevraphone.telecom.CallNotificationManager
 import com.coderming.minevraphone.telecom.CallRecorderManager
 import com.coderming.minevraphone.telecom.DialerHelper
@@ -21,4 +22,5 @@ class AppContainer(context: Context) {
     val dialerHelper = DialerHelper(appContext)
     val callRecorderManager = CallRecorderManager(appContext)
     val callNotificationManager = CallNotificationManager(appContext)
+    val appUpdateManager = AppUpdateManager(appContext)
 }
