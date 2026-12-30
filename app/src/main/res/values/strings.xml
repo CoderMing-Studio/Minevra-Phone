@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Minevra Phone</string>
+
+    <!-- Navigation -->
+    <string name="tab_recents">Recents</string>
+    <string name="tab_contacts">Contacts</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to Minevra Phone</string>
+    <string name="onboarding_subtitle">A clean, fast, HyperOS-inspired phone and dialer experience built for clarity and speed.</string>
+    <string name="onboarding_default_dialer_title">Set as Default Phone App</string>
+    <string name="onboarding_default_dialer_desc">Required to handle incoming calls, show the full-screen call UI, and manage blocked numbers.</string>
+    <string name="onboarding_default_dialer_done">Default Phone App active</string>
+    <string name="onboarding_permissions_title">Essential Permissions</string>
+    <string name="onboarding_permissions_desc">Contacts, Call Logs, and Phone state access are needed to display your call history and contacts.</string>
+    <string name="onboarding_permissions_done">Permissions granted</string>
+    <string name="action_set_default">Set as Default</string>
+    <string name="action_grant_permissions">Grant Permissions</string>
+    <string name="action_continue">Continue to Dialer</string>
+    <string name="action_skip_for_now">Skip for now</string>
+
+    <!-- Recents & Search -->
+    <string name="search_hint">Search contacts or numbers</string>
+    <string name="filter_all">All</string>
+    <string name="filter_missed">Missed</string>
+    <string name="empty_recents">No recent calls yet</string>
+    <string name="empty_missed">No missed calls</string>
+    <string name="empty_search">No matching contacts or calls</string>
+    <string name="unknown_caller">Unknown</string>
+    <string name="call_type_incoming">Incoming</string>
+    <string name="call_type_outgoing">Outgoing</string>
+    <string name="call_type_missed">Missed</string>
+    <string name="call_type_rejected">Declined</string>
+    <string name="call_type_blocked">Blocked</string>
+    <string name="call_type_voicemail">Voicemail</string>
+
+    <!-- Dialpad -->
+    <string name="dialpad_call">Call</string>
+    <string name="dialpad_add_contact">Add to contacts</string>
+    <string name="dialpad_send_message">Send message</string>
+    <string name="sim_slot_format">SIM %1$d</string>
+
+    <!-- Contacts -->
+    <string name="favorites_section">Favorites</string>
+    <string name="all_contacts_section">All Contacts</string>
+    <string name="create_new_contact">New Contact</string>
+    <string name="edit_contact">Edit Contact</string>
+    <string name="empty_contacts">No contacts found</string>
+    <string name="contact_name_label">Full Name</string>
+    <string name="contact_phone_label">Phone Number</string>
+    <string name="contact_phone_type_mobile">Mobile</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_call">Call</string>
+    <string name="action_message">Message</string>
+    <string name="action_block">Block</string>
+    <string name="action_unblock">Unblock</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="call_history_section">Call History</string>
+    <string name="no_call_history">No call history for this number</string>
+
+    <!-- In-Call & Incoming -->
+    <string name="call_state_calling">Calling…</string>
+    <string name="call_state_ringing">Incoming call</string>
+    <string name="call_state_connecting">Connecting…</string>
+    <string name="call_state_holding">On hold</string>
+    <string name="call_state_ended">Call ended</string>
+    <string name="call_state_disconnecting">Ending…</string>
+    <string name="incall_mute">Mute</string>
+    <string name="incall_keypad">Keypad</string>
+    <string name="incall_speaker">Speaker</string>
+    <string name="incall_audio_route">Audio</string>
+    <string name="incall_hold">Hold</string>
+    <string name="incall_resume">Resume</string>
+    <string name="incall_add_call">Add call</string>
+    <string name="incall_record">Record</string>
+    <string name="incall_recording">Recording</string>
+    <string name="incall_end_call">End Call</string>
+    <string name="incoming_slide_answer">Slide right to answer</string>
+    <string name="incoming_slide_decline">Slide left to decline</string>
+    <string name="incoming_answer">Answer</string>
+    <string name="incoming_decline">Decline</string>
+    <string name="quick_reply_title">Quick Reply</string>
+    <string name="quick_reply_1">Can\'t talk right now. I\'ll call you back.</string>
+    <string name="quick_reply_2">In a meeting. Please text me.</string>
+    <string name="quick_reply_3">On my way!</string>
+    <string name="audio_route_earpiece">Earpiece</string>
+    <string name="audio_route_speaker">Speaker</string>
+    <string name="audio_route_bluetooth">Bluetooth</string>
+    <string name="audio_route_headset">Wired Headset</string>
+
+    <!-- Call Recording -->
+    <string name="recording_started">Call recording started</string>
+    <string name="recording_saved">Recording saved</string>
+    <string name="recording_restricted_notice">Android restricts two-way call audio capture for non-system apps. Recording captures microphone audio when permitted.</string>
+    <string name="recording_permission_needed">Microphone permission is required to record calls.</string>
+
+    <!-- Settings -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_section_dialpad">Dialpad &amp; Search</string>
+    <string name="settings_dialpad_tones">Dialpad touch tones</string>
+    <string name="settings_dialpad_tones_desc">Play DTMF tone when tapping keys</string>
+    <string name="settings_haptics">Haptic vibration</string>
+    <string name="settings_haptics_desc">Subtle tactile feedback on dialpad keys</string>
+    <string name="settings_t9_search">T9 smart search</string>
+    <string name="settings_t9_search_desc">Match contact names while dialing numbers</string>
+    <string name="settings_section_calls">Calls &amp; Safety</string>
+    <string name="settings_auto_record">Auto-record calls</string>
+    <string name="settings_auto_record_desc">Automatically start recording when a call connects (subject to Android OS audio restrictions)</string>
+    <string name="settings_recordings">Call recordings</string>
+    <string name="settings_recordings_empty">No saved recordings</string>
+    <string name="settings_blocked_numbers">Blocked numbers</string>
+    <string name="settings_blocked_empty">No blocked numbers</string>
+    <string name="settings_add_blocked">Block a number</string>
+    <string name="settings_default_dialer">Default Phone App</string>
+    <string name="settings_default_dialer_active">Minevra Phone is your default dialer</string>
+    <string name="settings_default_dialer_inactive">Tap to set as default phone app</string>
+
+    <!-- Notifications -->
+    <string name="channel_incoming_name">Incoming Calls</string>
+    <string name="channel_ongoing_name">Ongoing Calls</string>
+</resources>

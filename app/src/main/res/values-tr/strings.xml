@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Minevra Phone</string>
+
+    <!-- Navigation -->
+    <string name="tab_recents">Son Aramalar</string>
+    <string name="tab_contacts">Kişiler</string>
+    <string name="settings_title">Ayarlar</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Minevra Phone\'a Hoş Geldiniz</string>
+    <string name="onboarding_subtitle">Hız ve sadelik için tasarlanmış, HyperOS esintili modern telefon ve çevirici deneyimi.</string>
+    <string name="onboarding_default_dialer_title">Varsayılan Telefon Uygulaması Yap</string>
+    <string name="onboarding_default_dialer_desc">Gelen aramaları yanıtlamak, tam ekran arama arayüzünü göstermek ve engelli numaraları yönetmek için gereklidir.</string>
+    <string name="onboarding_default_dialer_done">Varsayılan Telefon Uygulaması aktif</string>
+    <string name="onboarding_permissions_title">Gerekli İzinler</string>
+    <string name="onboarding_permissions_desc">Arama geçmişinizi ve rehberinizi göstermek için Kişiler, Arama Kayıtları ve Telefon izinleri gerekir.</string>
+    <string name="onboarding_permissions_done">İzinler verildi</string>
+    <string name="action_set_default">Varsayılan Yap</string>
+    <string name="action_grant_permissions">İzinleri Ver</string>
+    <string name="action_continue">Çeviriciye Geç</string>
+    <string name="action_skip_for_now">Şimdilik geç</string>
+
+    <!-- Recents & Search -->
+    <string name="search_hint">Kişi veya numara ara</string>
+    <string name="filter_all">Tümü</string>
+    <string name="filter_missed">Cevapsız</string>
+    <string name="empty_recents">Henüz arama kaydı yok</string>
+    <string name="empty_missed">Cevapsız arama yok</string>
+    <string name="empty_search">Eşleşen kişi veya arama bulunamadı</string>
+    <string name="unknown_caller">Bilinmeyen</string>
+    <string name="call_type_incoming">Gelen</string>
+    <string name="call_type_outgoing">Giden</string>
+    <string name="call_type_missed">Cevapsız</string>
+    <string name="call_type_rejected">Reddedildi</string>
+    <string name="call_type_blocked">Engellendi</string>
+    <string name="call_type_voicemail">Sesli Mesaj</string>
+
+    <!-- Dialpad -->
+    <string name="dialpad_call">Ara</string>
+    <string name="dialpad_add_contact">Kişilere ekle</string>
+    <string name="dialpad_send_message">Mesaj gönder</string>
+    <string name="sim_slot_format">SIM %1$d</string>
+
+    <!-- Contacts -->
+    <string name="favorites_section">Favoriler</string>
+    <string name="all_contacts_section">Tüm Kişiler</string>
+    <string name="create_new_contact">Yeni Kişi</string>
+    <string name="edit_contact">Kişiyi Düzenle</string>
+    <string name="empty_contacts">Kişi bulunamadı</string>
+    <string name="contact_name_label">Ad Soyad</string>
+    <string name="contact_phone_label">Telefon Numarası</string>
+    <string name="contact_phone_type_mobile">Cep</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_call">Ara</string>
+    <string name="action_message">Mesaj</string>
+    <string name="action_block">Engelle</string>
+    <string name="action_unblock">Engeli Kaldır</string>
+    <string name="action_favorite">Favori</string>
+    <string name="call_history_section">Arama Geçmişi</string>
+    <string name="no_call_history">Bu numara için arama geçmişi yok</string>
+
+    <!-- In-Call & Incoming -->
+    <string name="call_state_calling">Aranıyor…</string>
+    <string name="call_state_ringing">Gelen arama</string>
+    <string name="call_state_connecting">Bağlanıyor…</string>
+    <string name="call_state_holding">Beklemede</string>
+    <string name="call_state_ended">Arama sonlandı</string>
+    <string name="call_state_disconnecting">Sonlandırılıyor…</string>
+    <string name="incall_mute">Sessiz</string>
+    <string name="incall_keypad">Tuş Takımı</string>
+    <string name="incall_speaker">Hoparlör</string>
+    <string name="incall_audio_route">Ses</string>
+    <string name="incall_hold">Beklet</string>
+    <string name="incall_resume">Devam Et</string>
+    <string name="incall_add_call">Arama Ekle</string>
+    <string name="incall_record">Kaydet</string>
+    <string name="incall_recording">Kaydediliyor</string>
+    <string name="incall_end_call">Aramayı Sonlandır</string>
+    <string name="incoming_slide_answer">Yanıtlamak için sağa kaydır</string>
+    <string name="incoming_slide_decline">Reddetmek için sola kaydır</string>
+    <string name="incoming_answer">Yanıtla</string>
+    <string name="incoming_decline">Reddet</string>
+    <string name="quick_reply_title">Hızlı Yanıt</string>
+    <string name="quick_reply_1">Şu an konuşamıyorum, seni geri arayacağım.</string>
+    <string name="quick_reply_2">Toplantıdayım, lütfen mesaj at.</string>
+    <string name="quick_reply_3">Yoldayım!</string>
+    <string name="audio_route_earpiece">Ahize</string>
+    <string name="audio_route_speaker">Hoparlör</string>
+    <string name="audio_route_bluetooth">Bluetooth</string>
+    <string name="audio_route_headset">Kablolu Kulaklık</string>
+
+    <!-- Call Recording -->
+    <string name="recording_started">Arama kaydı başlatıldı</string>
+    <string name="recording_saved">Kayıt kaydedildi</string>
+    <string name="recording_restricted_notice">Android, sistem uygulaması olmayan uygulamalarda çift yönlü arama kaydını kısıtlar. İzin verildiğinde mikrofon sesi kaydedilir.</string>
+    <string name="recording_permission_needed">Aramaları kaydetmek için mikrofon izni gereklidir.</string>
+
+    <!-- Settings -->
+    <string name="settings_section_appearance">Görünüm</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="settings_section_dialpad">Tuş Takımı ve Arama</string>
+    <string name="settings_dialpad_tones">Tuş sesleri</string>
+    <string name="settings_dialpad_tones_desc">Tuşlara basarken DTMF sesi çal</string>
+    <string name="settings_haptics">Dokunsal titreşim</string>
+    <string name="settings_haptics_desc">Tuş takımında hafif titreşim geri bildirimi</string>
+    <string name="settings_t9_search">T9 akıllı arama</string>
+    <string name="settings_t9_search_desc">Numara çevirirken kişi adlarını eşleştir</string>
+    <string name="settings_section_calls">Aramalar ve Güvenlik</string>
+    <string name="settings_auto_record">Otomatik arama kaydı</string>
+    <string name="settings_auto_record_desc">Arama bağlandığında kaydı otomatik başlat (Android OS ses kısıtlamalarına tabidir)</string>
+    <string name="settings_recordings">Arama kayıtları</string>
+    <string name="settings_recordings_empty">Kaydedilmiş arama yok</string>
+    <string name="settings_blocked_numbers">Engellenen numaralar</string>
+    <string name="settings_blocked_empty">Engellenen numara yok</string>
+    <string name="settings_add_blocked">Numara engelle</string>
+    <string name="settings_default_dialer">Varsayılan Telefon Uygulaması</string>
+    <string name="settings_default_dialer_active">Minevra Phone varsayılan çeviriciniz</string>
+    <string name="settings_default_dialer_inactive">Varsayılan telefon uygulaması yapmak için dokunun</string>
+
+    <!-- Notifications -->
+    <string name="channel_incoming_name">Gelen Aramalar</string>
+    <string name="channel_ongoing_name">Devam Eden Aramalar</string>
+</resources>
