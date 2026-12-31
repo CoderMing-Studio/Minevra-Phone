@@ -44,22 +44,20 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -73,13 +71,14 @@ import com.coderming.minevraphone.data.model.LabeledField
 import com.coderming.minevraphone.data.model.RecentsFilter
 import com.coderming.minevraphone.ui.components.HyperOsOverflowPopup
 import com.coderming.minevraphone.ui.components.HyperOsSearchBar
-import com.coderming.minevraphone.ui.components.LiquidGlassBackdropHost
-import com.coderming.minevraphone.ui.components.LiquidGlassSurface
+import com.coderming.minevraphone.ui.components.LuminousMintCore
+import com.coderming.minevraphone.ui.components.LuminousMintMid
+import com.coderming.minevraphone.ui.components.LuminousTactileButton
+import com.coderming.minevraphone.ui.components.LuminousTactileSurface
 import com.coderming.minevraphone.ui.components.T9DialpadSheet
 import com.coderming.minevraphone.ui.components.bounceClick
-import com.coderming.minevraphone.ui.theme.DarkSurfacePillActive
 import com.coderming.minevraphone.ui.theme.HyperGreen
-import com.coderming.minevraphone.ui.theme.LightSurfacePillActive
+import com.coderming.minevraphone.ui.theme.HyperGreenDark
 import com.coderming.minevraphone.ui.viewmodel.DialerUiState
 import com.coderming.minevraphone.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
@@ -284,22 +283,22 @@ fun MainScreen(
                 }
 
                 ScreenRoute.Home -> {
-                    // Real-time GPU Backdrop Capture Host:
-                    // Every LiquidGlassSurface in `overlay` blurs & 3D-refracts `backdrop` at 60/120fps!
-                    LiquidGlassBackdropHost(
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background),
-                        backdrop = {
-                            Column(
+                            .background(MaterialTheme.colorScheme.background)
+                            .statusBarsPadding()
+                            .navigationBarsPadding()
+                    ) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            // Clean Top Header: Large Bold Title on left + Glowing Tactile Filter/Menu circle on right
+                            Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .statusBarsPadding()
+                                    .fillMaxWidth()
+                                    .padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                // Reserve vertical space under the floating top 3D Liquid Glass bar
-                                Spacer(modifier = Modifier.height(60.dp))
-
-                                // Large Bold White Header Title ("Recents" / "Contacts")
                                 AnimatedContent(
                                     targetState = selectedTab,
                                     transitionSpec = {
@@ -312,96 +311,19 @@ fun MainScreen(
                                         text = stringResource(if (tab == 0) R.string.tab_recents else R.string.tab_contacts),
                                         fontSize = 34.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp)
+                                        color = MaterialTheme.colorScheme.onBackground
                                     )
                                 }
 
-                                // Clean Search Bar
-                                HyperOsSearchBar(
-                                    query = uiState.searchQuery,
-                                    onQueryChange = viewModel::updateSearchQuery,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
-                                )
-
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                // Native HorizontalPager: Swipe sideways on Recents -> glides directly into Contacts!
-                                HorizontalPager(
-                                    state = pagerState,
-                                    beyondViewportPageCount = 1,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth()
-                                ) { page ->
-                                    val bottomPad = if (uiState.isDialpadOpen && page == 0) 470.dp else 130.dp
-                                    if (page == 0) {
-                                        RecentsTab(
-                                            groupedLogs = uiState.groupedCallLogs,
-                                            matchedContacts = uiState.matchedContacts,
-                                            filter = uiState.recentsFilter,
-                                            showLocation = uiState.settings.showLocationEnabled,
-                                            isQueryActive = uiState.searchQuery.isNotBlank() ||
-                                                (uiState.isDialpadOpen && uiState.dialpadInput.isNotBlank()),
-                                            bottomPadding = bottomPad,
-                                            onClearFilter = { viewModel.setRecentsFilter(RecentsFilter.ALL) },
-                                            onCallNumber = { viewModel.placeCall(it) },
-                                            onOpenCallDetail = { group ->
-                                                currentRoute = ScreenRoute.Detail(DetailTarget.FromCallLog(group))
-                                            },
-                                            onOpenContactDetail = { contact ->
-                                                currentRoute = ScreenRoute.Detail(DetailTarget.FromContact(contact))
-                                            }
-                                        )
-                                    } else {
-                                        ContactsTab(
-                                            contacts = uiState.contacts,
-                                            favorites = uiState.favoriteContacts,
-                                            bottomPadding = 130.dp,
-                                            onCallContact = { viewModel.placeCall(it.primaryNumber) },
-                                            onOpenContactDetail = { contact ->
-                                                currentRoute = ScreenRoute.Detail(DetailTarget.FromContact(contact))
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                        overlay = {
-                            // 1) Floating Top 3D Liquid Glass Action Bar (All | Missed + Circular Filter Button)
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .fillMaxWidth()
-                                    .statusBarsPadding()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .height(44.dp)
-                            ) {
-                                AnimatedVisibility(
-                                    visible = selectedTab == 0,
-                                    enter = scaleIn(spring(stiffness = 460f)) + fadeIn(tween(180)),
-                                    exit = scaleOut(tween(130)) + fadeOut(tween(130)),
-                                    modifier = Modifier.align(Alignment.Center)
-                                ) {
-                                    RecentsSegmentedGlassToggle(
-                                        selectedFilter = uiState.recentsFilter,
-                                        onSelectAll = { viewModel.setRecentsFilter(RecentsFilter.ALL) },
-                                        onSelectMissed = { viewModel.setRecentsFilter(RecentsFilter.MISSED) }
-                                    )
-                                }
-
-                                // Top-Right 3D Liquid Glass Circular Filter/Overflow Button
-                                LiquidGlassSurface(
-                                    modifier = Modifier
-                                        .align(Alignment.CenterEnd)
-                                        .size(42.dp)
-                                        .bounceClick(pressedScale = 0.88f) { showOverflowMenu = true },
+                                LuminousTactileButton(
+                                    onClick = { showOverflowMenu = true },
+                                    modifier = Modifier.size(44.dp),
                                     shape = CircleShape,
-                                    cornerRadius = 21.dp,
-                                    blurRadius = 26.dp,
-                                    refractionStrength = 12.dp,
-                                    bevelWidth = 18.dp,
-                                    darkTintAlpha = 0.58f
+                                    cornerRadius = 22.dp,
+                                    pressedScale = 0.88f,
+                                    darkFillTop = Color(0xFF25252B),
+                                    darkFillBottom = Color(0xFF19191F),
+                                    elevation = 6.dp
                                 ) {
                                     Box(
                                         modifier = Modifier.fillMaxSize(),
@@ -426,166 +348,221 @@ fun MainScreen(
                                 }
                             }
 
-                            // 2) Floating 3D Liquid Glass Dialpad Slab cleanly ABOVE the Bottom Dock
-                            AnimatedVisibility(
-                                visible = uiState.isDialpadOpen && selectedTab == 0,
-                                enter = scaleIn(
-                                    initialScale = 0.86f,
-                                    transformOrigin = TransformOrigin(0.84f, 1f),
-                                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f)
-                                ) + slideInVertically(
-                                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 420f),
-                                    initialOffsetY = { it / 5 }
-                                ) + fadeIn(tween(180)),
-                                exit = scaleOut(
-                                    targetScale = 0.88f,
-                                    transformOrigin = TransformOrigin(0.84f, 1f),
-                                    animationSpec = tween(160)
-                                ) + fadeOut(tween(140)),
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(bottom = 86.dp)
-                            ) {
-                                T9DialpadSheet(
-                                    input = uiState.dialpadInput,
-                                    availableSims = uiState.availableSims,
-                                    selectedSimHandleId = uiState.selectedSimHandleId,
-                                    onDigitPress = viewModel::appendDialpadDigit,
-                                    onBackspace = viewModel::backspaceDialpad,
-                                    onClear = viewModel::clearDialpad,
-                                    onCall = { simId ->
-                                        if (uiState.dialpadInput.isNotBlank()) {
-                                            viewModel.placeCall(uiState.dialpadInput, simId)
-                                        } else {
-                                            val lastNumber = uiState.groupedCallLogs.firstOrNull()?.representative?.number
-                                            if (!lastNumber.isNullOrBlank()) {
-                                                viewModel.setDialpadNumber(lastNumber, openDialpad = true)
-                                            }
-                                        }
-                                    },
-                                    onSelectSim = viewModel::selectSim,
-                                    onAddContact = { number ->
-                                        openNewContactEditor(prefillPhone = number)
-                                    },
-                                    onSendMessage = { number ->
-                                        viewModel.openSms(number)
-                                    }
-                                )
-                            }
+                            // Clean Search Bar
+                            HyperOsSearchBar(
+                                query = uiState.searchQuery,
+                                onQueryChange = viewModel::updateSearchQuery,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
+                            )
 
-                            // 3) ZERO-OVERLAP 3D Liquid Glass Bottom Dock:
-                            // Pill Bar (Recents | Contacts) + Persistent Right FAB (Dialpad <-> Down Arrow ⌄ <-> +)
-                            val fabMode = when {
-                                selectedTab == 1 -> BottomFabMode.ADD_CONTACT
-                                uiState.isDialpadOpen -> BottomFabMode.CLOSE_DIALPAD
-                                else -> BottomFabMode.DIALPAD
-                            }
+                            Spacer(modifier = Modifier.height(6.dp))
 
-                            Row(
+                            // Native HorizontalPager: Swipe sideways on Recents -> glides directly into Contacts!
+                            HorizontalPager(
+                                state = pagerState,
+                                beyondViewportPageCount = 1,
                                 modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
+                                    .weight(1f)
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                HyperOsLiquidGlassBottomBar(
-                                    selectedTab = selectedTab,
-                                    onSelectTab = { newTab ->
-                                        if (newTab == 0 && selectedTab == 0 && uiState.isDialpadOpen) {
-                                            viewModel.setDialpadOpen(false)
-                                        } else {
-                                            scope.launch { pagerState.animateScrollToPage(newTab) }
+                            ) { page ->
+                                val bottomPad = if (uiState.isDialpadOpen && page == 0) 470.dp else 110.dp
+                                if (page == 0) {
+                                    RecentsTab(
+                                        groupedLogs = uiState.groupedCallLogs,
+                                        matchedContacts = uiState.matchedContacts,
+                                        filter = uiState.recentsFilter,
+                                        showLocation = uiState.settings.showLocationEnabled,
+                                        isQueryActive = uiState.searchQuery.isNotBlank() ||
+                                            (uiState.isDialpadOpen && uiState.dialpadInput.isNotBlank()),
+                                        bottomPadding = bottomPad,
+                                        onClearFilter = { viewModel.setRecentsFilter(RecentsFilter.ALL) },
+                                        onCallNumber = { viewModel.placeCall(it) },
+                                        onOpenCallDetail = { group ->
+                                            currentRoute = ScreenRoute.Detail(DetailTarget.FromCallLog(group))
+                                        },
+                                        onOpenContactDetail = { contact ->
+                                            currentRoute = ScreenRoute.Detail(DetailTarget.FromContact(contact))
+                                        }
+                                    )
+                                } else {
+                                    ContactsTab(
+                                        contacts = uiState.contacts,
+                                        favorites = uiState.favoriteContacts,
+                                        bottomPadding = 110.dp,
+                                        onCallContact = { viewModel.placeCall(it.primaryNumber) },
+                                        onOpenContactDetail = { contact ->
+                                            currentRoute = ScreenRoute.Detail(DetailTarget.FromContact(contact))
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        // Floating Luminous Tactile Dialpad Card cleanly ABOVE the Bottom Dock (Zero vertical jump!)
+                        AnimatedVisibility(
+                            visible = uiState.isDialpadOpen && selectedTab == 0,
+                            enter = scaleIn(
+                                initialScale = 0.86f,
+                                transformOrigin = TransformOrigin(0.84f, 1f),
+                                animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f)
+                            ) + slideInVertically(
+                                animationSpec = spring(dampingRatio = 0.84f, stiffness = 420f),
+                                initialOffsetY = { it / 5 }
+                            ) + fadeIn(tween(180)),
+                            exit = scaleOut(
+                                targetScale = 0.88f,
+                                transformOrigin = TransformOrigin(0.84f, 1f),
+                                animationSpec = tween(160)
+                            ) + fadeOut(tween(140)),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 86.dp)
+                        ) {
+                            T9DialpadSheet(
+                                input = uiState.dialpadInput,
+                                availableSims = uiState.availableSims,
+                                selectedSimHandleId = uiState.selectedSimHandleId,
+                                onDigitPress = viewModel::appendDialpadDigit,
+                                onBackspace = viewModel::backspaceDialpad,
+                                onClear = viewModel::clearDialpad,
+                                onCall = { simId ->
+                                    if (uiState.dialpadInput.isNotBlank()) {
+                                        viewModel.placeCall(uiState.dialpadInput, simId)
+                                    } else {
+                                        val lastNumber = uiState.groupedCallLogs.firstOrNull()?.representative?.number
+                                        if (!lastNumber.isNullOrBlank()) {
+                                            viewModel.setDialpadNumber(lastNumber, openDialpad = true)
                                         }
                                     }
-                                )
+                                },
+                                onSelectSim = viewModel::selectSim,
+                                onAddContact = { number ->
+                                    openNewContactEditor(prefillPhone = number)
+                                },
+                                onSendMessage = { number ->
+                                    viewModel.openSms(number)
+                                }
+                            )
+                        }
 
-                                // Right Circular FAB: smoothly morphs between Dialpad <-> Down Arrow (⌄) <-> +
-                                AnimatedContent(
-                                    targetState = fabMode,
-                                    transitionSpec = {
-                                        (scaleIn(
-                                            initialScale = 0.80f,
-                                            animationSpec = spring(dampingRatio = 0.72f, stiffness = 500f)
-                                        ) + fadeIn(tween(160))) togetherWith
-                                            (scaleOut(targetScale = 0.80f, animationSpec = tween(120)) + fadeOut(tween(110)))
-                                    },
-                                    label = "RightFabModeMorph"
-                                ) { mode ->
-                                    if (mode == BottomFabMode.CLOSE_DIALPAD) {
-                                        LiquidGlassSurface(
-                                            modifier = Modifier
-                                                .size(58.dp)
-                                                .bounceClick(pressedScale = 0.88f) {
-                                                    viewModel.setDialpadOpen(false)
-                                                },
-                                            shape = CircleShape,
-                                            cornerRadius = 29.dp,
-                                            blurRadius = 26.dp,
-                                            refractionStrength = 12.dp,
-                                            bevelWidth = 20.dp,
-                                            darkTintAlpha = 0.62f
-                                        ) {
-                                            Box(
-                                                modifier = Modifier.fillMaxSize(),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                                                    contentDescription = stringResource(R.string.action_close),
-                                                    tint = MaterialTheme.colorScheme.onSurface,
-                                                    modifier = Modifier.size(30.dp)
-                                                )
-                                            }
-                                        }
+                        // ZERO-OVERLAP Luminous Tactile Bottom Dock (inspired by reference button!)
+                        val fabMode = when {
+                            selectedTab == 1 -> BottomFabMode.ADD_CONTACT
+                            uiState.isDialpadOpen -> BottomFabMode.CLOSE_DIALPAD
+                            else -> BottomFabMode.DIALPAD
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LuminousTactileBottomBar(
+                                selectedTab = selectedTab,
+                                onSelectTab = { newTab ->
+                                    if (newTab == 0 && selectedTab == 0 && uiState.isDialpadOpen) {
+                                        viewModel.setDialpadOpen(false)
                                     } else {
-                                        Surface(
-                                            modifier = Modifier
-                                                .size(58.dp)
-                                                .bounceClick(pressedScale = 0.88f) {
-                                                    if (mode == BottomFabMode.DIALPAD) {
-                                                        viewModel.setDialpadOpen(true)
-                                                    } else {
-                                                        openNewContactEditor()
-                                                    }
-                                                },
-                                            shape = CircleShape,
-                                            color = HyperGreen,
-                                            shadowElevation = 10.dp
+                                        scope.launch { pagerState.animateScrollToPage(newTab) }
+                                    }
+                                }
+                            )
+
+                            // Persistent Right Circular Luminous FAB: Dialpad <-> Down Arrow (⌄) <-> +
+                            AnimatedContent(
+                                targetState = fabMode,
+                                transitionSpec = {
+                                    (scaleIn(
+                                        initialScale = 0.80f,
+                                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 500f)
+                                    ) + fadeIn(tween(160))) togetherWith
+                                        (scaleOut(targetScale = 0.80f, animationSpec = tween(120)) + fadeOut(tween(110)))
+                                },
+                                label = "RightFabModeMorph"
+                            ) { mode ->
+                                if (mode == BottomFabMode.CLOSE_DIALPAD) {
+                                    LuminousTactileButton(
+                                        onClick = { viewModel.setDialpadOpen(false) },
+                                        modifier = Modifier.size(58.dp),
+                                        shape = CircleShape,
+                                        cornerRadius = 29.dp,
+                                        isActive = true,
+                                        pressedScale = 0.88f,
+                                        darkFillTop = Color(0xFF282830),
+                                        darkFillBottom = Color(0xFF1A1A20),
+                                        elevation = 10.dp
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = if (mode == BottomFabMode.DIALPAD) Icons.Rounded.Dialpad else Icons.Rounded.Add,
-                                                    contentDescription = stringResource(
-                                                        if (mode == BottomFabMode.DIALPAD) R.string.dialpad_call else R.string.create_new_contact
-                                                    ),
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(26.dp)
-                                                )
+                                            Icon(
+                                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                                contentDescription = stringResource(R.string.action_close),
+                                                tint = MaterialTheme.colorScheme.onSurface,
+                                                modifier = Modifier.size(30.dp)
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    LuminousTactileButton(
+                                        onClick = {
+                                            if (mode == BottomFabMode.DIALPAD) {
+                                                viewModel.setDialpadOpen(true)
+                                            } else {
+                                                openNewContactEditor()
                                             }
+                                        },
+                                        modifier = Modifier.size(58.dp),
+                                        shape = CircleShape,
+                                        cornerRadius = 29.dp,
+                                        isActive = true,
+                                        pressedScale = 0.88f,
+                                        glowCoreColor = LuminousMintCore,
+                                        glowAccentColor = LuminousMintMid,
+                                        glowOuterColor = HyperGreen,
+                                        darkFillTop = HyperGreen,
+                                        darkFillBottom = HyperGreenDark,
+                                        lightFillTop = HyperGreen,
+                                        lightFillBottom = HyperGreenDark,
+                                        elevation = 10.dp
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = if (mode == BottomFabMode.DIALPAD) Icons.Rounded.Dialpad else Icons.Rounded.Add,
+                                                contentDescription = stringResource(
+                                                    if (mode == BottomFabMode.DIALPAD) R.string.dialpad_call else R.string.create_new_contact
+                                                ),
+                                                tint = Color.White,
+                                                modifier = Modifier.size(26.dp)
+                                            )
                                         }
                                     }
                                 }
                             }
-
-                            // 4) Top-Right 3D Liquid Glass Popup Menu with Expandable Filter
-                            HyperOsOverflowPopup(
-                                visible = showOverflowMenu,
-                                showFilterOption = selectedTab == 0,
-                                selectedFilter = uiState.recentsFilter,
-                                identifyNumbersEnabled = uiState.settings.identifyNumbersEnabled,
-                                onSelectFilter = { filter -> viewModel.setRecentsFilter(filter) },
-                                onOpenBlocklist = { currentRoute = ScreenRoute.Blocklist },
-                                onToggleIdentifyNumbers = {
-                                    viewModel.setIdentifyNumbers(!uiState.settings.identifyNumbersEnabled)
-                                },
-                                onOpenSettings = { currentRoute = ScreenRoute.Settings },
-                                onDismiss = { showOverflowMenu = false }
-                            )
                         }
-                    )
+
+                        // Top-Right Luminous Tactile Popup Menu with Expandable Filter
+                        HyperOsOverflowPopup(
+                            visible = showOverflowMenu,
+                            showFilterOption = selectedTab == 0,
+                            selectedFilter = uiState.recentsFilter,
+                            identifyNumbersEnabled = uiState.settings.identifyNumbersEnabled,
+                            onSelectFilter = { filter -> viewModel.setRecentsFilter(filter) },
+                            onOpenBlocklist = { currentRoute = ScreenRoute.Blocklist },
+                            onToggleIdentifyNumbers = {
+                                viewModel.setIdentifyNumbers(!uiState.settings.identifyNumbersEnabled)
+                            },
+                            onOpenSettings = { currentRoute = ScreenRoute.Settings },
+                            onDismiss = { showOverflowMenu = false }
+                        )
+                    }
                 }
             }
         }
@@ -620,115 +597,44 @@ fun MainScreen(
 }
 
 @Composable
-private fun RecentsSegmentedGlassToggle(
-    selectedFilter: RecentsFilter,
-    onSelectAll: () -> Unit,
-    onSelectMissed: () -> Unit
-) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val isAllSelected = selectedFilter != RecentsFilter.MISSED
-    val isMissedSelected = selectedFilter == RecentsFilter.MISSED
-
-    LiquidGlassSurface(
-        modifier = Modifier.height(38.dp),
-        shape = RoundedCornerShape(19.dp),
-        cornerRadius = 19.dp,
-        blurRadius = 26.dp,
-        refractionStrength = 12.dp,
-        bevelWidth = 18.dp,
-        darkTintAlpha = 0.58f
-    ) {
-        Row(
-            modifier = Modifier.padding(3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SegmentedPillItem(
-                label = stringResource(R.string.segment_all),
-                selected = isAllSelected,
-                isDark = isDark,
-                onClick = onSelectAll
-            )
-            SegmentedPillItem(
-                label = stringResource(R.string.segment_missed),
-                selected = isMissedSelected,
-                isDark = isDark,
-                onClick = onSelectMissed
-            )
-        }
-    }
-}
-
-@Composable
-private fun SegmentedPillItem(
-    label: String,
-    selected: Boolean,
-    isDark: Boolean,
-    onClick: () -> Unit
-) {
-    val activeBg = if (isDark) Color(0xFF424249) else Color(0xFFE0E0E6)
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) activeBg else Color.Transparent,
-        animationSpec = spring(stiffness = 460f),
-        label = "SegmentBg"
-    )
-    val textColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = spring(stiffness = 460f),
-        label = "SegmentText"
-    )
-
-    Box(
-        modifier = Modifier
-            .height(32.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(bgColor)
-            .bounceClick(pressedScale = 0.94f, onClick = onClick)
-            .padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = textColor
-        )
-    }
-}
-
-@Composable
-private fun HyperOsLiquidGlassBottomBar(
+private fun LuminousTactileBottomBar(
     selectedTab: Int,
     onSelectTab: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    var barPulse by remember { mutableIntStateOf(0) }
 
-    LiquidGlassSurface(
+    LaunchedEffect(selectedTab) {
+        barPulse++
+    }
+
+    // Outer recessed tactile track pill (inspired directly by Image 2!)
+    LuminousTactileSurface(
         modifier = modifier.height(58.dp),
         shape = RoundedCornerShape(30.dp),
         cornerRadius = 30.dp,
-        blurRadius = 28.dp,
-        refractionStrength = 14.dp,
-        bevelWidth = 22.dp,
-        darkTintAlpha = 0.58f
+        pulseTrigger = barPulse,
+        darkFillTop = Color(0xFF16161B),
+        darkFillBottom = Color(0xFF101014),
+        lightFillTop = Color(0xFFEBEBF0),
+        lightFillBottom = Color(0xFFE2E2E8),
+        elevation = 12.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 5.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FloatingPillTabItem(
+            TactilePillTabItem(
                 icon = Icons.Rounded.History,
                 label = stringResource(R.string.tab_recents),
                 selected = selectedTab == 0,
-                isDark = isDark,
                 onClick = { onSelectTab(0) }
             )
-            FloatingPillTabItem(
+            TactilePillTabItem(
                 icon = Icons.Rounded.People,
                 label = stringResource(R.string.tab_contacts),
                 selected = selectedTab == 1,
-                isDark = isDark,
                 onClick = { onSelectTab(1) }
             )
         }
@@ -736,19 +642,12 @@ private fun HyperOsLiquidGlassBottomBar(
 }
 
 @Composable
-private fun FloatingPillTabItem(
+private fun TactilePillTabItem(
     icon: ImageVector,
     label: String,
     selected: Boolean,
-    isDark: Boolean,
     onClick: () -> Unit
 ) {
-    val activeBg = if (isDark) DarkSurfacePillActive else LightSurfacePillActive
-    val pillColor by animateColorAsState(
-        targetValue = if (selected) activeBg.copy(alpha = 0.86f) else Color.Transparent,
-        animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "TabPillColor"
-    )
     val contentColor by animateColorAsState(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.onSurface
@@ -759,32 +658,69 @@ private fun FloatingPillTabItem(
         label = "TabContentColor"
     )
 
-    Box(
-        modifier = Modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(pillColor)
-            .bounceClick(pressedScale = 0.94f, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+    if (selected) {
+        // Elevated active pill with luminous glowing perimeter rim (just like Image 2!)
+        LuminousTactileButton(
+            onClick = onClick,
+            modifier = Modifier.height(48.dp),
+            shape = RoundedCornerShape(24.dp),
+            cornerRadius = 24.dp,
+            isActive = true,
+            pressedScale = 0.94f,
+            darkFillTop = Color(0xFF2E2E36),
+            darkFillBottom = Color(0xFF202026),
+            lightFillTop = Color(0xFFFFFFFF),
+            lightFillBottom = Color(0xFFF3F3F7),
+            elevation = 6.dp
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = contentColor,
-                modifier = Modifier.size(19.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = contentColor,
-                maxLines = 1
-            )
+            Row(
+                modifier = Modifier
+                    .height(48.dp)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = contentColor,
+                    modifier = Modifier.size(19.dp)
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    maxLines = 1
+                )
+            }
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .height(48.dp)
+                .bounceClick(pressedScale = 0.94f, onClick = onClick)
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = contentColor,
+                    modifier = Modifier.size(19.dp)
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor,
+                    maxLines = 1
+                )
+            }
         }
     }
 }

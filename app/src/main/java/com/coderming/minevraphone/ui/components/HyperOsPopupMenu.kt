@@ -121,14 +121,14 @@ fun HyperOsOverflowPopup(
                 .statusBarsPadding()
                 .padding(top = 52.dp, end = 14.dp)
         ) {
-            LiquidGlassSurface(
+            LuminousTactileSurface(
                 modifier = Modifier.width(264.dp),
                 shape = RoundedCornerShape(24.dp),
                 cornerRadius = 24.dp,
-                blurRadius = 30.dp,
-                refractionStrength = 14.dp,
-                bevelWidth = 22.dp,
-                darkTintAlpha = 0.68f
+                ambientOrbit = true,
+                darkFillTop = Color(0xFF232329),
+                darkFillBottom = Color(0xFF17171C),
+                elevation = 18.dp
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     if (showFilterOption) {

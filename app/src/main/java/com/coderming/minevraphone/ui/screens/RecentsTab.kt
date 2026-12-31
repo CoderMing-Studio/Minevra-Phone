@@ -5,7 +5,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +26,8 @@ import androidx.compose.material.icons.automirrored.rounded.CallMade
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -50,6 +47,7 @@ import com.coderming.minevraphone.data.model.RecentsFilter
 import com.coderming.minevraphone.data.util.PhoneLocationHelper
 import com.coderming.minevraphone.ui.components.ContactAvatar
 import com.coderming.minevraphone.ui.components.FormatUtils
+import com.coderming.minevraphone.ui.components.LuminousTactileButton
 import com.coderming.minevraphone.ui.components.bounceClick
 import com.coderming.minevraphone.ui.components.recentsFilterLabel
 import com.coderming.minevraphone.ui.theme.HyperBlueCheck
@@ -70,9 +68,9 @@ fun RecentsTab(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        // Show animated filter pill when an advanced filter (Outgoing/Answered/Unknown) is active
+        // Show clean active filter pill whenever any filter other than All calls is selected from Filter menu
         AnimatedVisibility(
-            visible = filter != RecentsFilter.ALL && filter != RecentsFilter.MISSED,
+            visible = filter != RecentsFilter.ALL,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
@@ -82,10 +80,12 @@ fun RecentsTab(
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
+                LuminousTactileButton(
+                    onClick = onClearFilter,
                     shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.bounceClick(onClick = onClearFilter)
+                    cornerRadius = 18.dp,
+                    isActive = true,
+                    elevation = 4.dp
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -125,7 +125,8 @@ fun RecentsTab(
                     end = 16.dp,
                     top = 4.dp,
                     bottom = bottomPadding
-                )
+                ),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 // T9 / Search Matched Contacts section
                 if (isQueryActive && matchedContacts.isNotEmpty()) {
@@ -161,23 +162,16 @@ fun RecentsTab(
                     }
                 }
 
-                // Recents Rows matching Screenshot 1:
-                // Tapping row opens Contact Detail & History (does NOT auto-call!).
-                // Tapping the right circular phone icon places the call!
+                // Clean Divider-Free Recents Rows:
+                // Tapping row opens Contact Detail & Call History; right luminous button places the call.
                 items(groupedLogs, key = { it.key }) { group ->
-                    Column(modifier = Modifier.animateItem()) {
-                        CallLogItemRow(
-                            group = group,
-                            showLocation = showLocation,
-                            onOpenDetail = { onOpenCallDetail(group) },
-                            onCall = { onCallNumber(group.representative.number) }
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(start = 58.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                        )
-                    }
+                    CallLogItemRow(
+                        group = group,
+                        showLocation = showLocation,
+                        onOpenDetail = { onOpenCallDetail(group) },
+                        onCall = { onCallNumber(group.representative.number) },
+                        modifier = Modifier.animateItem()
+                    )
                 }
             }
         }
@@ -218,10 +212,9 @@ private fun CallLogItemRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .bounceClick(pressedScale = 0.985f, onClick = onOpenDetail)
-            .padding(vertical = 11.dp),
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: Real Contact Photo or Clean Initials Avatar
         ContactAvatar(
             name = entry.contactName ?: entry.formattedNumber,
             photoUri = entry.photoUri,
@@ -230,7 +223,6 @@ private fun CallLogItemRow(
 
         Spacer(modifier = Modifier.width(14.dp))
 
-        // Center: Name (Red if Missed) + Outgoing icon & Location (count)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = titleText,
@@ -265,7 +257,6 @@ private fun CallLogItemRow(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        // Right: Timestamp + Dedicated Circular Call Button
         Text(
             text = timeText,
             style = MaterialTheme.typography.bodyMedium,
@@ -274,20 +265,27 @@ private fun CallLogItemRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .bounceClick(pressedScale = 0.88f, onClick = onCall),
-            contentAlignment = Alignment.Center
+        LuminousTactileButton(
+            onClick = onCall,
+            modifier = Modifier.size(38.dp),
+            shape = CircleShape,
+            cornerRadius = 19.dp,
+            pressedScale = 0.88f,
+            darkFillTop = Color(0xFF232329),
+            darkFillBottom = Color(0xFF18181D),
+            elevation = 3.dp
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Call,
-                contentDescription = stringResource(R.string.action_call),
-                tint = HyperBlueCheck,
-                modifier = Modifier.size(18.dp)
-            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Call,
+                    contentDescription = stringResource(R.string.action_call),
+                    tint = HyperBlueCheck,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
@@ -330,20 +328,27 @@ private fun MatchedContactRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .bounceClick(pressedScale = 0.88f, onClick = onCall),
-            contentAlignment = Alignment.Center
+        LuminousTactileButton(
+            onClick = onCall,
+            modifier = Modifier.size(38.dp),
+            shape = CircleShape,
+            cornerRadius = 19.dp,
+            pressedScale = 0.88f,
+            darkFillTop = Color(0xFF232329),
+            darkFillBottom = Color(0xFF18181D),
+            elevation = 3.dp
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Call,
-                contentDescription = stringResource(R.string.action_call),
-                tint = HyperBlueCheck,
-                modifier = Modifier.size(18.dp)
-            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Call,
+                    contentDescription = stringResource(R.string.action_call),
+                    tint = HyperBlueCheck,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
