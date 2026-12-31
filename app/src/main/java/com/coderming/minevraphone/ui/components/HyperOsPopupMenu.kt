@@ -124,8 +124,11 @@ fun HyperOsOverflowPopup(
             LiquidGlassSurface(
                 modifier = Modifier.width(264.dp),
                 shape = RoundedCornerShape(24.dp),
-                darkFillTop = Color(0xE026262C),
-                darkFillBottom = Color(0xD818181D)
+                cornerRadius = 24.dp,
+                blurRadius = 30.dp,
+                refractionStrength = 14.dp,
+                bevelWidth = 22.dp,
+                darkTintAlpha = 0.68f
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     if (showFilterOption) {

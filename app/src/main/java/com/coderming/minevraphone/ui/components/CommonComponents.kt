@@ -92,51 +92,6 @@ fun Modifier.bounceClick(
         )
 }
 
-/**
- * Liquid Glass / Watery Translucent Surface with top specular rim highlight.
- */
-@Composable
-fun LiquidGlassSurface(
-    modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(28.dp),
-    darkFillTop: Color = Color(0xCC24242A),
-    darkFillBottom: Color = Color(0xB3151519),
-    lightFillTop: Color = Color(0xE8FFFFFF),
-    lightFillBottom: Color = Color(0xCCF2F2F7),
-    content: @Composable BoxScope.() -> Unit
-) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val fillBrush = if (isDark) {
-        Brush.verticalGradient(listOf(darkFillTop, darkFillBottom))
-    } else {
-        Brush.verticalGradient(listOf(lightFillTop, lightFillBottom))
-    }
-    val rimBrush = if (isDark) {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.30f),
-                Color.White.copy(alpha = 0.10f),
-                Color.White.copy(alpha = 0.04f)
-            )
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.92f),
-                Color.Black.copy(alpha = 0.08f)
-            )
-        )
-    }
-
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(fillBrush)
-            .border(BorderStroke(0.9.dp, rimBrush), shape),
-        content = content
-    )
-}
-
 @Composable
 fun ContactAvatar(
     name: String?,
@@ -205,13 +160,19 @@ fun HyperOsSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LiquidGlassSurface(
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(46.dp),
-        shape = RoundedCornerShape(23.dp),
-        darkFillTop = Color(0xCC1E1E22),
-        darkFillBottom = Color(0xCC18181B)
+            .height(46.dp)
+            .clip(RoundedCornerShape(23.dp))
+            .background(
+                if (isDark) Color(0xFF1A1A1E) else Color(0xFFEFEFF4)
+            )
+            .border(
+                BorderStroke(0.7.dp, Color.White.copy(alpha = if (isDark) 0.10f else 0.7f)),
+                RoundedCornerShape(23.dp)
+            )
     ) {
         Row(
             modifier = Modifier
