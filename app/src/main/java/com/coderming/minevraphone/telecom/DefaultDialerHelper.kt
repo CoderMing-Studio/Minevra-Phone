@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import android.telecom.TelecomManager
 import androidx.core.content.ContextCompat
 
@@ -27,28 +28,38 @@ object DefaultDialerHelper {
         }.toTypedArray()
 
     fun isDefaultDialer(context: Context): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val roleManager = context.getSystemService(RoleManager::class.java)
-            roleManager?.isRoleHeld(RoleManager.ROLE_DIALER) == true
-        } else {
+        val telecomDefault = runCatching {
             val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
             telecomManager?.defaultDialerPackage == context.packageName
+        }.getOrDefault(false)
+        if (telecomDefault) return true
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            runCatching {
+                val roleManager = context.getSystemService(RoleManager::class.java)
+                roleManager?.isRoleHeld(RoleManager.ROLE_DIALER) == true
+            }.getOrDefault(false)
+        } else {
+            false
         }
     }
 
     fun createSetDefaultDialerIntent(context: Context): Intent? {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = context.getSystemService(RoleManager::class.java)
             if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_DIALER)) {
-                roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
-            } else {
-                null
+                return roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
             }
-        } else {
-            @Suppress("DEPRECATION")
-            Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
-                putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
-            }
+        }
+        @Suppress("DEPRECATION")
+        return Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
+            putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
+        }
+    }
+
+    fun createDefaultAppsSettingsIntent(): Intent {
+        return Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
 

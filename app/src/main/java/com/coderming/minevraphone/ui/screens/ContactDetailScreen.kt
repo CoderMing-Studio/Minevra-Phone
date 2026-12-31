@@ -136,7 +136,11 @@ fun ContactDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ContactAvatar(name = displayTitle, size = 88.dp)
+                    ContactAvatar(
+                        name = displayTitle,
+                        photoUri = contact?.photoUri,
+                        size = 92.dp
+                    )
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = displayTitle,

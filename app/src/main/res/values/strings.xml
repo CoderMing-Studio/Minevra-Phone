@@ -17,12 +17,15 @@
     <string name="onboarding_permissions_desc">Contacts, Call Logs, and Phone state access are needed to display your call history and contacts.</string>
     <string name="onboarding_permissions_done">Permissions granted</string>
     <string name="action_set_default">Set as Default</string>
+    <string name="action_open_default_apps_settings">Open Default Apps Settings</string>
     <string name="action_grant_permissions">Grant Permissions</string>
     <string name="action_continue">Continue to Dialer</string>
     <string name="action_skip_for_now">Skip for now</string>
 
     <!-- Recents, Search & 3-Dot Menu -->
-    <string name="search_hint">Search contacts</string>
+    <string name="search_hint">Search</string>
+    <string name="segment_all">All</string>
+    <string name="segment_missed">Missed</string>
     <string name="menu_more">More options</string>
     <string name="menu_filter">Filter</string>
     <string name="menu_call_blocklist">Call blocklist</string>
@@ -50,15 +53,37 @@
     <string name="dialpad_send_message">Send message</string>
     <string name="sim_slot_format">SIM %1$d</string>
 
-    <!-- Contacts -->
+    <!-- Contacts & Rich Contact Editor -->
     <string name="favorites_section">Favorites</string>
     <string name="all_contacts_section">All Contacts</string>
     <string name="create_new_contact">New Contact</string>
     <string name="edit_contact">Edit Contact</string>
     <string name="empty_contacts">No contacts found</string>
+    <string name="contact_add_photo">Add Photo</string>
+    <string name="contact_change_photo">Change Photo</string>
+    <string name="contact_first_name">First name</string>
+    <string name="contact_last_name">Last name</string>
+    <string name="contact_company">Company</string>
+    <string name="contact_job_title">Job title</string>
+    <string name="contact_nickname">Nickname</string>
     <string name="contact_name_label">Full Name</string>
-    <string name="contact_phone_label">Phone Number</string>
-    <string name="contact_phone_type_mobile">Mobile</string>
+    <string name="contact_phone_label">Phone</string>
+    <string name="contact_email_label">Email</string>
+    <string name="contact_birthday_label">Birthday (YYYY-MM-DD)</string>
+    <string name="contact_address_label">Address</string>
+    <string name="contact_website_label">Website</string>
+    <string name="contact_note_label">Notes</string>
+    <string name="contact_add_phone">Add phone</string>
+    <string name="contact_add_email">Add email</string>
+    <string name="contact_add_birthday">Add birthday</string>
+    <string name="contact_add_address">Add address</string>
+    <string name="contact_add_website">Add website</string>
+    <string name="contact_add_note">Add note</string>
+    <string name="contact_phone_type_mobile">mobile</string>
+    <string name="contact_type_home">home</string>
+    <string name="contact_type_work">work</string>
+    <string name="contact_type_main">main</string>
+    <string name="contact_type_other">other</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_close">Close</string>

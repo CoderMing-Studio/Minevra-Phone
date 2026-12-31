@@ -1,6 +1,14 @@
 package com.coderming.minevraphone.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +17,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,9 +37,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,9 +63,12 @@ fun OnboardingScreen(
     isDefaultDialer: Boolean,
     hasPermissions: Boolean,
     onRequestDefaultDialer: () -> Unit,
-    onRequestPermissions: () -> Unit,
-    onContinue: () -> Unit
+    onOpenDefaultAppsSettings: () -> Unit,
+    onRequestPermissions: () -> Unit
 ) {
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { revealed = true }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -60,50 +77,57 @@ fun OnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Brand emblem
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(Brush.linearGradient(listOf(HyperGreen, HyperGreenDark))),
-                contentAlignment = Alignment.Center
+            AnimatedVisibility(
+                visible = revealed,
+                enter = fadeIn() + slideInVertically(spring(stiffness = 320f)) { -30 }
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Call,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(40.dp)
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(84.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(Brush.linearGradient(listOf(HyperGreen, HyperGreenDark))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Call,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(22.dp))
+
+                    Text(
+                        text = stringResource(R.string.onboarding_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = stringResource(R.string.onboarding_subtitle),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            Text(
-                text = stringResource(R.string.onboarding_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(R.string.onboarding_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Step 1: Default Phone App
+            // Mandatory Step 1: Default Phone App
             OnboardingRequirementCard(
                 icon = Icons.Rounded.PhoneAndroid,
                 title = stringResource(R.string.onboarding_default_dialer_title),
@@ -135,11 +159,22 @@ fun OnboardingScreen(
 
             Spacer(modifier = Modifier.weight(1f))
 
+            // Primary mandatory enforcement button (no skip!)
+            val interactionSource = remember { MutableInteractionSource() }
+            val pressed by interactionSource.collectIsPressedAsState()
+            val btnScale by animateFloatAsState(
+                targetValue = if (pressed) 0.96f else 1f,
+                animationSpec = spring(stiffness = 600f),
+                label = "DefaultBtnScale"
+            )
+
             Button(
-                onClick = onContinue,
+                onClick = onRequestDefaultDialer,
+                interactionSource = interactionSource,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .height(56.dp)
+                    .scale(btnScale),
                 shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = HyperGreen,
@@ -147,19 +182,19 @@ fun OnboardingScreen(
                 )
             ) {
                 Text(
-                    text = stringResource(R.string.action_continue),
-                    style = MaterialTheme.typography.labelLarge
+                    text = stringResource(R.string.action_set_default),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 
-            if (!isDefaultDialer || !hasPermissions) {
-                Spacer(modifier = Modifier.height(6.dp))
-                TextButton(onClick = onContinue) {
-                    Text(
-                        text = stringResource(R.string.action_skip_for_now),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextButton(onClick = onOpenDefaultAppsSettings) {
+                Text(
+                    text = stringResource(R.string.action_open_default_apps_settings),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -177,7 +212,8 @@ private fun OnboardingRequirementCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier
@@ -194,14 +230,14 @@ private fun OnboardingRequirementCard(
                         .clip(CircleShape)
                         .background(
                             if (isCompleted) CallAcceptGreen.copy(alpha = 0.16f)
-                            else MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isCompleted) Icons.Rounded.CheckCircle else icon,
                         contentDescription = null,
-                        tint = if (isCompleted) CallAcceptGreen else MaterialTheme.colorScheme.primary,
+                        tint = if (isCompleted) CallAcceptGreen else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp)
                     )
                 }

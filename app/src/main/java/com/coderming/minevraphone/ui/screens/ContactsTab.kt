@@ -236,7 +236,11 @@ private fun FavoriteContactCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ContactAvatar(name = contact.displayName, size = 46.dp)
+            ContactAvatar(
+                name = contact.displayName,
+                photoUri = contact.photoUri,
+                size = 46.dp
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = contact.displayName,
@@ -270,7 +274,11 @@ private fun ContactListRow(
                 .padding(horizontal = 6.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ContactAvatar(name = contact.displayName, size = 42.dp)
+            ContactAvatar(
+                name = contact.displayName,
+                photoUri = contact.photoUri,
+                size = 42.dp
+            )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

@@ -7,10 +7,23 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.coderming.minevraphone.telecom.DefaultDialerHelper
 import com.coderming.minevraphone.ui.screens.MainScreen
 import com.coderming.minevraphone.ui.screens.OnboardingScreen
@@ -28,12 +41,18 @@ class MainActivity : ComponentActivity() {
 
     private var isDefaultDialer by mutableStateOf(false)
     private var hasPermissions by mutableStateOf(false)
-    private var showOnboarding by mutableStateOf(false)
+    private var hasPromptedDefaultThisSession = false
 
     private val defaultDialerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
         refreshSystemState()
+        if (isDefaultDialer) {
+            if (!hasPermissions) {
+                permissionLauncher.launch(DefaultDialerHelper.corePermissions)
+            }
+            viewModel.refreshAll()
+        }
     }
 
     private val permissionLauncher = registerForActivityResult(
@@ -48,36 +67,56 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         refreshSystemState()
-        showOnboarding = !appContainer.settingsRepository.hasCompletedOnboarding() &&
-            (!isDefaultDialer || !hasPermissions)
-
         handleDialIntent(intent)
+
+        // Force Default Phone App prompt on every app launch when not default
+        if (!isDefaultDialer) {
+            hasPromptedDefaultThisSession = true
+            launchDefaultDialerRequest()
+        } else if (!hasPermissions) {
+            permissionLauncher.launch(DefaultDialerHelper.corePermissions)
+        }
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
 
             MinevraPhoneTheme(themeMode = uiState.settings.themeMode) {
-                if (showOnboarding) {
-                    OnboardingScreen(
-                        isDefaultDialer = isDefaultDialer,
-                        hasPermissions = hasPermissions,
-                        onRequestDefaultDialer = { launchDefaultDialerRequest() },
-                        onRequestPermissions = {
-                            permissionLauncher.launch(DefaultDialerHelper.corePermissions)
+                // Solid themed root container guarantees zero white flash between animated screens
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
+                    val mustEnforceDefault = !isDefaultDialer
+                    AnimatedContent(
+                        targetState = mustEnforceDefault,
+                        transitionSpec = {
+                            (scaleIn(initialScale = 0.96f, animationSpec = spring(stiffness = 380f)) + fadeIn(tween(240))) togetherWith
+                                (scaleOut(targetScale = 1.02f) + fadeOut(tween(180)))
                         },
-                        onContinue = {
-                            appContainer.settingsRepository.setOnboardingCompleted(true)
-                            showOnboarding = false
-                            viewModel.refreshAll()
+                        label = "RootGateTransition"
+                    ) { enforceDefault ->
+                        if (enforceDefault) {
+                            OnboardingScreen(
+                                isDefaultDialer = isDefaultDialer,
+                                hasPermissions = hasPermissions,
+                                onRequestDefaultDialer = { launchDefaultDialerRequest() },
+                                onOpenDefaultAppsSettings = {
+                                    runCatching { startActivity(DefaultDialerHelper.createDefaultAppsSettingsIntent()) }
+                                },
+                                onRequestPermissions = {
+                                    permissionLauncher.launch(DefaultDialerHelper.corePermissions)
+                                }
+                            )
+                        } else {
+                            MainScreen(
+                                uiState = uiState,
+                                viewModel = viewModel,
+                                isDefaultDialer = isDefaultDialer,
+                                onRequestDefaultDialer = { launchDefaultDialerRequest() }
+                            )
                         }
-                    )
-                } else {
-                    MainScreen(
-                        uiState = uiState,
-                        viewModel = viewModel,
-                        isDefaultDialer = isDefaultDialer,
-                        onRequestDefaultDialer = { launchDefaultDialerRequest() }
-                    )
+                    }
                 }
             }
         }
@@ -85,8 +124,26 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        val wasDefault = isDefaultDialer
         refreshSystemState()
-        viewModel.refreshAll()
+        if (!isDefaultDialer && !hasPromptedDefaultThisSession) {
+            hasPromptedDefaultThisSession = true
+            launchDefaultDialerRequest()
+        } else if (isDefaultDialer) {
+            hasPromptedDefaultThisSession = false
+            if (!wasDefault && !hasPermissions) {
+                permissionLauncher.launch(DefaultDialerHelper.corePermissions)
+            }
+            viewModel.refreshAll()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Reset session prompt flag when app goes to background so re-opening enforces default again
+        if (!isChangingConfigurations) {
+            hasPromptedDefaultThisSession = false
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -104,6 +161,11 @@ class MainActivity : ComponentActivity() {
         val intent = DefaultDialerHelper.createSetDefaultDialerIntent(this)
         if (intent != null) {
             runCatching { defaultDialerLauncher.launch(intent) }
+                .onFailure {
+                    runCatching { startActivity(DefaultDialerHelper.createDefaultAppsSettingsIntent()) }
+                }
+        } else {
+            runCatching { startActivity(DefaultDialerHelper.createDefaultAppsSettingsIntent()) }
         }
     }
 
@@ -114,7 +176,6 @@ class MainActivity : ComponentActivity() {
                 val telData = intent.data?.takeIf { it.scheme.equals("tel", ignoreCase = true) }
                 val number = telData?.schemeSpecificPart.orEmpty()
                 if (number.isNotBlank()) {
-                    showOnboarding = false
                     viewModel.setDialpadNumber(number, openDialpad = true)
                 } else if (intent.action == Intent.ACTION_DIAL) {
                     viewModel.setDialpadOpen(true)

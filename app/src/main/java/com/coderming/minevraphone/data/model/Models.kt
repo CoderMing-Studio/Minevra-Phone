@@ -41,8 +41,32 @@ data class GroupedCallLog(
 data class PhoneNumber(
     val number: String,
     val normalizedNumber: String,
-    val label: String = "Mobile",
+    val label: String = "mobile",
+    val type: Int = 2,
     val isPrimary: Boolean = false
+)
+
+data class LabeledField(
+    val value: String,
+    val label: String,
+    val type: Int
+)
+
+data class ContactDraft(
+    val contactId: Long? = null,
+    val firstName: String = "",
+    val lastName: String = "",
+    val company: String = "",
+    val jobTitle: String = "",
+    val nickname: String = "",
+    val phones: List<LabeledField> = listOf(LabeledField("", "mobile", 2)),
+    val emails: List<LabeledField> = emptyList(),
+    val birthday: String = "",
+    val addresses: List<LabeledField> = emptyList(),
+    val websites: List<String> = emptyList(),
+    val note: String = "",
+    val photoUri: String? = null,
+    val photoBytes: ByteArray? = null
 )
 
 data class Contact(

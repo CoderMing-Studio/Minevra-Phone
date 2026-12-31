@@ -76,19 +76,38 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             controls.searchQuery
         }
 
-        // Build lookup set of known contact phone tails for accurate "Unknown numbers" filtering
+        // Build lookup maps of known contact phone tails for accurate photo/name enrichment & Unknown filtering
         val knownNumberTails = HashSet<String>(data.contacts.size * 2)
+        val contactByTail = HashMap<String, Contact>(data.contacts.size * 2)
         data.contacts.forEach { contact ->
             contact.phoneNumbers.forEach { phone ->
                 val clean = T9Matcher.stripPhoneNumber(phone.number)
                 if (clean.isNotEmpty()) {
                     knownNumberTails.add(clean)
-                    if (clean.length >= 7) knownNumberTails.add(clean.takeLast(7))
+                    contactByTail.putIfAbsent(clean, contact)
+                    if (clean.length >= 7) {
+                        val tail = clean.takeLast(7)
+                        knownNumberTails.add(tail)
+                        contactByTail.putIfAbsent(tail, contact)
+                    }
                 }
             }
         }
 
-        val filteredRawLogs = data.logs.filter { entry ->
+        val enrichedLogs = data.logs.map { entry ->
+            val clean = T9Matcher.stripPhoneNumber(entry.number)
+            val matched = contactByTail[clean] ?: if (clean.length >= 7) contactByTail[clean.takeLast(7)] else null
+            if (matched != null && (entry.photoUri.isNullOrBlank() || entry.contactName.isNullOrBlank())) {
+                entry.copy(
+                    contactName = entry.contactName?.takeIf { it.isNotBlank() } ?: matched.displayName,
+                    photoUri = entry.photoUri?.takeIf { it.isNotBlank() } ?: matched.photoUri
+                )
+            } else {
+                entry
+            }
+        }
+
+        val filteredRawLogs = enrichedLogs.filter { entry ->
             val passesFilter = when (controls.recentsFilter) {
                 RecentsFilter.ALL -> true
                 RecentsFilter.MISSED -> entry.type == CallType.MISSED
@@ -241,21 +260,19 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun createContact(name: String, phone: String, onDone: (Boolean) -> Unit = {}) {
-        viewModelScope.launch {
-            val ok = container.contactsRepository.createContact(name, phone)
-            if (ok) {
-                rawContacts.value = container.contactsRepository.getContacts()
-            }
-            onDone(ok)
-        }
+    suspend fun loadContactDraft(contactId: Long): com.coderming.minevraphone.data.model.ContactDraft {
+        return container.contactsRepository.loadContactDraft(contactId)
     }
 
-    fun updateContact(contactId: Long, name: String, phone: String, onDone: (Boolean) -> Unit = {}) {
+    fun saveContactDraft(
+        draft: com.coderming.minevraphone.data.model.ContactDraft,
+        onDone: (Boolean) -> Unit = {}
+    ) {
         viewModelScope.launch {
-            val ok = container.contactsRepository.updateContact(contactId, name, phone)
+            val ok = container.contactsRepository.saveContactDraft(draft)
             if (ok) {
                 rawContacts.value = container.contactsRepository.getContacts()
+                rawCallLogs.value = container.callLogRepository.getCallLogs()
             }
             onDone(ok)
         }

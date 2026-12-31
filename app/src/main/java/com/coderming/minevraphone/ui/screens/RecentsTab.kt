@@ -1,7 +1,11 @@
 package com.coderming.minevraphone.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,14 +24,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallMade
-import androidx.compose.material.icons.automirrored.rounded.CallMissed
-import androidx.compose.material.icons.automirrored.rounded.CallReceived
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Voicemail
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,10 +50,10 @@ import com.coderming.minevraphone.data.model.RecentsFilter
 import com.coderming.minevraphone.data.util.PhoneLocationHelper
 import com.coderming.minevraphone.ui.components.ContactAvatar
 import com.coderming.minevraphone.ui.components.FormatUtils
+import com.coderming.minevraphone.ui.components.bounceClick
 import com.coderming.minevraphone.ui.components.recentsFilterLabel
-import com.coderming.minevraphone.ui.theme.IncomingNeutral
+import com.coderming.minevraphone.ui.theme.HyperBlueCheck
 import com.coderming.minevraphone.ui.theme.MissedCallRed
-import com.coderming.minevraphone.ui.theme.OutgoingNeutral
 
 @Composable
 fun RecentsTab(
@@ -70,8 +70,12 @@ fun RecentsTab(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        // Subtle active filter badge when a non-default filter is selected from the 3-dot menu
-        if (filter != RecentsFilter.ALL) {
+        // Show animated filter pill when an advanced filter (Outgoing/Answered/Unknown) is active
+        AnimatedVisibility(
+            visible = filter != RecentsFilter.ALL && filter != RecentsFilter.MISSED,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -81,9 +85,7 @@ fun RecentsTab(
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable(onClick = onClearFilter)
+                    modifier = Modifier.bounceClick(onClick = onClearFilter)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -119,12 +121,11 @@ fun RecentsTab(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 14.dp,
-                    end = 14.dp,
+                    start = 16.dp,
+                    end = 16.dp,
                     top = 4.dp,
                     bottom = bottomPadding
-                ),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                )
             ) {
                 // T9 / Search Matched Contacts section
                 if (isQueryActive && matchedContacts.isNotEmpty()) {
@@ -135,14 +136,14 @@ fun RecentsTab(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .animateItem()
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .padding(horizontal = 6.dp, vertical = 6.dp)
                         )
                     }
                     items(matchedContacts, key = { "match_c_${it.id}" }) { contact ->
                         MatchedContactRow(
                             contact = contact,
-                            onCall = { onCallNumber(contact.primaryNumber) },
                             onOpenDetail = { onOpenContactDetail(contact) },
+                            onCall = { onCallNumber(contact.primaryNumber) },
                             modifier = Modifier.animateItem()
                         )
                     }
@@ -154,21 +155,29 @@ fun RecentsTab(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .animateItem()
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    .padding(horizontal = 6.dp, vertical = 6.dp)
                             )
                         }
                     }
                 }
 
-                // HyperOS Smart-Grouped Call Logs
+                // Recents Rows matching Screenshot 1:
+                // Tapping row opens Contact Detail & History (does NOT auto-call!).
+                // Tapping the right circular phone icon places the call!
                 items(groupedLogs, key = { it.key }) { group ->
-                    CallLogItemRow(
-                        group = group,
-                        showLocation = showLocation,
-                        onCall = { onCallNumber(group.representative.number) },
-                        onOpenDetail = { onOpenCallDetail(group) },
-                        modifier = Modifier.animateItem()
-                    )
+                    Column(modifier = Modifier.animateItem()) {
+                        CallLogItemRow(
+                            group = group,
+                            showLocation = showLocation,
+                            onOpenDetail = { onOpenCallDetail(group) },
+                            onCall = { onCallNumber(group.representative.number) }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 58.dp),
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
+                    }
                 }
             }
         }
@@ -179,84 +188,71 @@ fun RecentsTab(
 private fun CallLogItemRow(
     group: GroupedCallLog,
     showLocation: Boolean,
-    onCall: () -> Unit,
     onOpenDetail: () -> Unit,
+    onCall: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val entry = group.representative
     val isMissed = entry.type == CallType.MISSED
-    val titleText = buildString {
-        append(entry.displayTitle.ifBlank { stringResource(R.string.unknown_caller) })
-        if (group.count > 1) {
-            append(" (${group.count})")
-        }
-    }
+    val isOutgoing = entry.type == CallType.OUTGOING
 
-    val (callIcon, callTint) = when (entry.type) {
-        CallType.INCOMING -> Icons.AutoMirrored.Rounded.CallReceived to IncomingNeutral
-        CallType.OUTGOING -> Icons.AutoMirrored.Rounded.CallMade to OutgoingNeutral
-        CallType.MISSED -> Icons.AutoMirrored.Rounded.CallMissed to MissedCallRed
-        CallType.REJECTED, CallType.BLOCKED -> Icons.Rounded.Block to MissedCallRed
-        CallType.VOICEMAIL -> Icons.Rounded.Voicemail to IncomingNeutral
-        CallType.UNKNOWN -> Icons.Rounded.Call to IncomingNeutral
-    }
+    val titleText = entry.displayTitle.ifBlank { stringResource(R.string.unknown_caller) }
+    val timeText = FormatUtils.formatCallTimestamp(entry.timestamp)
 
-    val timePart = FormatUtils.formatCallTimestamp(entry.timestamp)
     val locationPart = if (showLocation) PhoneLocationHelper.resolveLocation(entry.number) else ""
-    val subtitleText = buildString {
-        append(timePart)
-        if (locationPart.isNotBlank()) {
-            if (isNotEmpty()) append(" · ")
-            append(locationPart)
-        } else if (!entry.contactName.isNullOrBlank() && entry.formattedNumber.isNotBlank()) {
-            if (isNotEmpty()) append(" · ")
-            append(entry.formattedNumber)
+    val baseSubtitle = when {
+        locationPart.isNotBlank() -> locationPart
+        !entry.contactName.isNullOrBlank() && entry.formattedNumber.isNotBlank() -> entry.formattedNumber
+        else -> when (entry.type) {
+            CallType.OUTGOING -> stringResource(R.string.call_type_outgoing)
+            CallType.MISSED -> stringResource(R.string.call_type_missed)
+            CallType.REJECTED -> stringResource(R.string.call_type_rejected)
+            CallType.BLOCKED -> stringResource(R.string.call_type_blocked)
+            else -> stringResource(R.string.call_type_incoming)
         }
     }
+    val subtitleText = if (group.count > 1) "$baseSubtitle (${group.count})" else baseSubtitle
 
-    Surface(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onCall),
-        shape = RoundedCornerShape(20.dp),
-        color = Color.Transparent
+            .clip(RoundedCornerShape(18.dp))
+            .bounceClick(pressedScale = 0.985f, onClick = onOpenDetail)
+            .padding(vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ContactAvatar(
-                name = entry.contactName ?: entry.formattedNumber,
-                size = 44.dp
+        // Left: Real Contact Photo or Clean Initials Avatar
+        ContactAvatar(
+            name = entry.contactName ?: entry.formattedNumber,
+            photoUri = entry.photoUri,
+            size = 44.dp
+        )
+
+        Spacer(modifier = Modifier.width(14.dp))
+
+        // Center: Name (Red if Missed) + Outgoing icon & Location (count)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = titleText,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isMissed) MissedCallRed else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = titleText,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isMissed) MissedCallRed else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (isOutgoing) {
                     Icon(
-                        imageVector = callIcon,
+                        imageVector = Icons.AutoMirrored.Rounded.CallMade,
                         contentDescription = null,
-                        tint = callTint,
-                        modifier = Modifier.size(14.dp)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = subtitleText,
                     style = MaterialTheme.typography.bodyMedium,
@@ -265,25 +261,33 @@ private fun CallLogItemRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
 
-            Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(10.dp))
 
-            // Right circular dark gray detail '>' button (HyperOS signature)
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClick = onOpenDetail),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+        // Right: Timestamp + Dedicated Circular Call Button
+        Text(
+            text = timeText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .bounceClick(pressedScale = 0.88f, onClick = onCall),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Call,
+                contentDescription = stringResource(R.string.action_call),
+                tint = HyperBlueCheck,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -291,58 +295,55 @@ private fun CallLogItemRow(
 @Composable
 private fun MatchedContactRow(
     contact: Contact,
-    onCall: () -> Unit,
     onOpenDetail: () -> Unit,
+    onCall: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onCall),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+            .clip(RoundedCornerShape(18.dp))
+            .bounceClick(pressedScale = 0.985f, onClick = onOpenDetail)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        ContactAvatar(
+            name = contact.displayName,
+            photoUri = contact.photoUri,
+            size = 42.dp
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = contact.displayName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = contact.primaryNumber,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .bounceClick(pressedScale = 0.88f, onClick = onCall),
+            contentAlignment = Alignment.Center
         ) {
-            ContactAvatar(name = contact.displayName, size = 40.dp)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = contact.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = contact.primaryNumber,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClick = onOpenDetail),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.Call,
+                contentDescription = stringResource(R.string.action_call),
+                tint = HyperBlueCheck,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }

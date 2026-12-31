@@ -1,14 +1,15 @@
 package com.coderming.minevraphone.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -85,15 +85,15 @@ fun T9DialpadSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // HyperOS Floating Rounded Card sitting cleanly above the Floating Bottom Bar
-    Surface(
+    // Liquid Glass Floating Rounded Dialpad Card
+    LiquidGlassSurface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 18.dp
+            .padding(horizontal = 14.dp)
+            .animateContentSize(spring(dampingRatio = 0.85f, stiffness = 420f)),
+        shape = RoundedCornerShape(30.dp),
+        darkFillTop = Color(0xDB24242A),
+        darkFillBottom = Color(0xD4141418)
     ) {
         Column(
             modifier = Modifier
@@ -101,8 +101,12 @@ fun T9DialpadSheet(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Number Display + Quick Actions
-            AnimatedVisibility(visible = input.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+            // Smoothly Expanding Number Display + Quick Actions
+            AnimatedVisibility(
+                visible = input.isNotEmpty(),
+                enter = expandVertically(spring(stiffness = 460f)) + fadeIn(),
+                exit = shrinkVertically(spring(stiffness = 460f)) + fadeOut()
+            ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -152,13 +156,12 @@ fun T9DialpadSheet(
                         Surface(
                             modifier = Modifier
                                 .padding(horizontal = 5.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .clickable { onSelectSim(sim.handleId) },
+                                .bounceClick { onSelectSim(sim.handleId) },
                             shape = RoundedCornerShape(20.dp),
                             color = if (isSelected) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                Color.White.copy(alpha = 0.08f)
                             }
                         ) {
                             Row(
@@ -193,7 +196,7 @@ fun T9DialpadSheet(
                 }
             }
 
-            // 4x3 Keypad with tactile press scale spring
+            // 4x3 Liquid-Glass Keypad with tactile press spring
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -207,17 +210,24 @@ fun T9DialpadSheet(
                             val interactionSource = remember { MutableInteractionSource() }
                             val isPressed by interactionSource.collectIsPressedAsState()
                             val keyScale by animateFloatAsState(
-                                targetValue = if (isPressed) 0.92f else 1f,
-                                animationSpec = spring(stiffness = 650f),
+                                targetValue = if (isPressed) 0.90f else 1f,
+                                animationSpec = spring(dampingRatio = 0.65f, stiffness = 620f),
                                 label = "DialKeyScale"
                             )
 
-                            Surface(
+                            Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(56.dp)
+                                    .height(54.dp)
                                     .scale(keyScale)
                                     .clip(RoundedCornerShape(20.dp))
+                                    .background(
+                                        if (isPressed) {
+                                            Color.White.copy(alpha = 0.16f)
+                                        } else {
+                                            Color.White.copy(alpha = 0.05f)
+                                        }
+                                    )
                                     .combinedClickable(
                                         interactionSource = interactionSource,
                                         indication = null,
@@ -226,15 +236,9 @@ fun T9DialpadSheet(
                                             key.longPressChar?.let { onDigitPress(it) }
                                         }
                                     ),
-                                shape = RoundedCornerShape(20.dp),
-                                color = if (isPressed) {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                } else {
-                                    Color.Transparent
-                                }
+                                contentAlignment = Alignment.Center
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
@@ -260,17 +264,20 @@ fun T9DialpadSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Bottom Action Row: Collapse | Large Circular Green Call Button | Backspace
+            // Bottom Action Row: Collapse | Centered Circular Green Call Button | Backspace
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 4.dp),
+                    .padding(bottom = 2.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(52.dp)
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(CircleShape)
+                        .bounceClick(onClick = onDismiss),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -280,26 +287,12 @@ fun T9DialpadSheet(
                     )
                 }
 
-                // Centered Large Circular Green Call Button (HyperOS Dialer style)
-                val callInteraction = remember { MutableInteractionSource() }
-                val callPressed by callInteraction.collectIsPressedAsState()
-                val callScale by animateFloatAsState(
-                    targetValue = if (callPressed) 0.91f else 1f,
-                    animationSpec = spring(stiffness = 600f),
-                    label = "DialCallBtnScale"
-                )
-
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .scale(callScale)
+                        .size(62.dp)
                         .clip(CircleShape)
                         .background(HyperGreen)
-                        .clickable(
-                            interactionSource = callInteraction,
-                            indication = null,
-                            onClick = { onCall(selectedSimHandleId) }
-                        ),
+                        .bounceClick(pressedScale = 0.90f) { onCall(selectedSimHandleId) },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -312,7 +305,7 @@ fun T9DialpadSheet(
 
                 Box(
                     modifier = Modifier
-                        .size(52.dp)
+                        .size(50.dp)
                         .clip(CircleShape)
                         .combinedClickable(
                             onClick = onBackspace,
@@ -326,9 +319,9 @@ fun T9DialpadSheet(
                         tint = if (input.isNotEmpty()) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.32f)
                         },
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(23.dp)
                     )
                 }
             }
@@ -343,11 +336,9 @@ private fun QuickNumberChip(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
+        modifier = Modifier.bounceClick(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = Color.White.copy(alpha = 0.10f)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),

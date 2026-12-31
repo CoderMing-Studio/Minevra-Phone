@@ -4,8 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val releaseVersionName = (project.findProperty("versionName") as String?) ?: "1.1"
-val releaseVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 10100
+val releaseVersionName = (project.findProperty("versionName") as String?) ?: "1.2"
+val releaseVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 10200
 
 android {
     namespace = "com.coderming.minevraphone"

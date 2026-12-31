@@ -17,12 +17,15 @@
     <string name="onboarding_permissions_desc">Arama geçmişinizi ve rehberinizi göstermek için Kişiler, Arama Kayıtları ve Telefon izinleri gerekir.</string>
     <string name="onboarding_permissions_done">İzinler verildi</string>
     <string name="action_set_default">Varsayılan Yap</string>
+    <string name="action_open_default_apps_settings">Varsayılan Uygulama Ayarlarını Aç</string>
     <string name="action_grant_permissions">İzinleri Ver</string>
     <string name="action_continue">Çeviriciye Geç</string>
     <string name="action_skip_for_now">Şimdilik geç</string>
 
     <!-- Recents, Search & 3-Dot Menu -->
-    <string name="search_hint">Kişilerde ara</string>
+    <string name="search_hint">Ara</string>
+    <string name="segment_all">Tümü</string>
+    <string name="segment_missed">Cevapsız</string>
     <string name="menu_more">Diğer seçenekler</string>
     <string name="menu_filter">Filtrele</string>
     <string name="menu_call_blocklist">Engellenenler listesi</string>
@@ -50,15 +53,37 @@
     <string name="dialpad_send_message">Mesaj gönder</string>
     <string name="sim_slot_format">SIM %1$d</string>
 
-    <!-- Contacts -->
+    <!-- Contacts & Rich Contact Editor -->
     <string name="favorites_section">Favoriler</string>
     <string name="all_contacts_section">Tüm Kişiler</string>
     <string name="create_new_contact">Yeni Kişi</string>
     <string name="edit_contact">Kişiyi Düzenle</string>
     <string name="empty_contacts">Kişi bulunamadı</string>
+    <string name="contact_add_photo">Fotoğraf Ekle</string>
+    <string name="contact_change_photo">Fotoğrafı Değiştir</string>
+    <string name="contact_first_name">Ad</string>
+    <string name="contact_last_name">Soyad</string>
+    <string name="contact_company">Şirket</string>
+    <string name="contact_job_title">Ünvan</string>
+    <string name="contact_nickname">Takma ad</string>
     <string name="contact_name_label">Ad Soyad</string>
-    <string name="contact_phone_label">Telefon Numarası</string>
-    <string name="contact_phone_type_mobile">Cep</string>
+    <string name="contact_phone_label">Telefon</string>
+    <string name="contact_email_label">E-posta</string>
+    <string name="contact_birthday_label">Doğum günü (YYYY-AA-GG)</string>
+    <string name="contact_address_label">Adres</string>
+    <string name="contact_website_label">Web sitesi</string>
+    <string name="contact_note_label">Notlar</string>
+    <string name="contact_add_phone">Telefon ekle</string>
+    <string name="contact_add_email">E-posta ekle</string>
+    <string name="contact_add_birthday">Doğum günü ekle</string>
+    <string name="contact_add_address">Adres ekle</string>
+    <string name="contact_add_website">Web sitesi ekle</string>
+    <string name="contact_add_note">Not ekle</string>
+    <string name="contact_phone_type_mobile">cep</string>
+    <string name="contact_type_home">ev</string>
+    <string name="contact_type_work">iş</string>
+    <string name="contact_type_main">ana</string>
+    <string name="contact_type_other">diğer</string>
     <string name="action_save">Kaydet</string>
     <string name="action_cancel">İptal</string>
     <string name="action_close">Kapat</string>
