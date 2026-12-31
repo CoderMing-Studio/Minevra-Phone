@@ -17,14 +17,18 @@ class SettingsRepository(context: Context) {
     val settings: StateFlow<UserSettings> = _settings.asStateFlow()
 
     private fun loadSettings(): UserSettings {
-        val themeName = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
-        val themeMode = runCatching { ThemeMode.valueOf(themeName) }.getOrDefault(ThemeMode.SYSTEM)
+        val themeName = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.name) ?: ThemeMode.DARK.name
+        val themeMode = runCatching { ThemeMode.valueOf(themeName) }.getOrDefault(ThemeMode.DARK)
         return UserSettings(
             themeMode = themeMode,
             dialpadTonesEnabled = prefs.getBoolean(KEY_DIALPAD_TONES, true),
             hapticFeedbackEnabled = prefs.getBoolean(KEY_HAPTIC_FEEDBACK, true),
             t9SearchEnabled = prefs.getBoolean(KEY_T9_SEARCH, true),
             autoRecordEnabled = prefs.getBoolean(KEY_AUTO_RECORD, false),
+            identifyNumbersEnabled = prefs.getBoolean(KEY_IDENTIFY_NUMBERS, true),
+            showLocationEnabled = prefs.getBoolean(KEY_SHOW_LOCATION, true),
+            autoAnswerEnabled = prefs.getBoolean(KEY_AUTO_ANSWER, false),
+            raiseToAnswerEnabled = prefs.getBoolean(KEY_RAISE_TO_ANSWER, false),
             preferredSimHandleId = prefs.getString(KEY_PREFERRED_SIM, null)
         )
     }
@@ -54,6 +58,26 @@ class SettingsRepository(context: Context) {
         _settings.value = _settings.value.copy(autoRecordEnabled = enabled)
     }
 
+    fun setIdentifyNumbersEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_IDENTIFY_NUMBERS, enabled).apply()
+        _settings.value = _settings.value.copy(identifyNumbersEnabled = enabled)
+    }
+
+    fun setShowLocationEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_LOCATION, enabled).apply()
+        _settings.value = _settings.value.copy(showLocationEnabled = enabled)
+    }
+
+    fun setAutoAnswerEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_ANSWER, enabled).apply()
+        _settings.value = _settings.value.copy(autoAnswerEnabled = enabled)
+    }
+
+    fun setRaiseToAnswerEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_RAISE_TO_ANSWER, enabled).apply()
+        _settings.value = _settings.value.copy(raiseToAnswerEnabled = enabled)
+    }
+
     fun setPreferredSimHandleId(handleId: String?) {
         prefs.edit().putString(KEY_PREFERRED_SIM, handleId).apply()
         _settings.value = _settings.value.copy(preferredSimHandleId = handleId)
@@ -71,6 +95,10 @@ class SettingsRepository(context: Context) {
         private const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
         private const val KEY_T9_SEARCH = "t9_search"
         private const val KEY_AUTO_RECORD = "auto_record"
+        private const val KEY_IDENTIFY_NUMBERS = "identify_numbers"
+        private const val KEY_SHOW_LOCATION = "show_location"
+        private const val KEY_AUTO_ANSWER = "auto_answer"
+        private const val KEY_RAISE_TO_ANSWER = "raise_to_answer"
         private const val KEY_PREFERRED_SIM = "preferred_sim"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
     }

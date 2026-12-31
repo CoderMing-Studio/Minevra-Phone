@@ -76,10 +76,32 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             controls.searchQuery
         }
 
+        // Build lookup set of known contact phone tails for accurate "Unknown numbers" filtering
+        val knownNumberTails = HashSet<String>(data.contacts.size * 2)
+        data.contacts.forEach { contact ->
+            contact.phoneNumbers.forEach { phone ->
+                val clean = T9Matcher.stripPhoneNumber(phone.number)
+                if (clean.isNotEmpty()) {
+                    knownNumberTails.add(clean)
+                    if (clean.length >= 7) knownNumberTails.add(clean.takeLast(7))
+                }
+            }
+        }
+
         val filteredRawLogs = data.logs.filter { entry ->
             val passesFilter = when (controls.recentsFilter) {
                 RecentsFilter.ALL -> true
                 RecentsFilter.MISSED -> entry.type == CallType.MISSED
+                RecentsFilter.OUTGOING -> entry.type == CallType.OUTGOING
+                RecentsFilter.ANSWERED -> entry.type == CallType.INCOMING && entry.durationSeconds > 0L
+                RecentsFilter.UNKNOWN_NUMBERS -> {
+                    val clean = T9Matcher.stripPhoneNumber(entry.number)
+                    val inContacts = clean.isNotEmpty() && (
+                        knownNumberTails.contains(clean) ||
+                            (clean.length >= 7 && knownNumberTails.contains(clean.takeLast(7)))
+                        )
+                    entry.contactName.isNullOrBlank() && !inContacts
+                }
             }
             if (!passesFilter) return@filter false
 
@@ -301,6 +323,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun setHapticFeedback(enabled: Boolean) = container.settingsRepository.setHapticFeedbackEnabled(enabled)
     fun setT9Search(enabled: Boolean) = container.settingsRepository.setT9SearchEnabled(enabled)
     fun setAutoRecord(enabled: Boolean) = container.settingsRepository.setAutoRecordEnabled(enabled)
+    fun setIdentifyNumbers(enabled: Boolean) = container.settingsRepository.setIdentifyNumbersEnabled(enabled)
+    fun setShowLocation(enabled: Boolean) = container.settingsRepository.setShowLocationEnabled(enabled)
+    fun setAutoAnswer(enabled: Boolean) = container.settingsRepository.setAutoAnswerEnabled(enabled)
+    fun setRaiseToAnswer(enabled: Boolean) = container.settingsRepository.setRaiseToAnswerEnabled(enabled)
 
     fun checkForUpdates() {
         viewModelScope.launch {

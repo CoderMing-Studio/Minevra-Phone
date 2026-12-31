@@ -5,7 +5,7 @@
     <!-- Navigation -->
     <string name="tab_recents">Recents</string>
     <string name="tab_contacts">Contacts</string>
-    <string name="settings_title">Settings</string>
+    <string name="settings_title">Phone</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Welcome to Minevra Phone</string>
@@ -21,10 +21,18 @@
     <string name="action_continue">Continue to Dialer</string>
     <string name="action_skip_for_now">Skip for now</string>
 
-    <!-- Recents & Search -->
-    <string name="search_hint">Search contacts or numbers</string>
-    <string name="filter_all">All</string>
-    <string name="filter_missed">Missed</string>
+    <!-- Recents, Search & 3-Dot Menu -->
+    <string name="search_hint">Search contacts</string>
+    <string name="menu_more">More options</string>
+    <string name="menu_filter">Filter</string>
+    <string name="menu_call_blocklist">Call blocklist</string>
+    <string name="menu_identify_numbers">Identify phone numbers</string>
+    <string name="menu_settings">Settings</string>
+    <string name="filter_all">All calls</string>
+    <string name="filter_missed">Missed calls</string>
+    <string name="filter_outgoing">Outgoing calls</string>
+    <string name="filter_answered">Answered calls</string>
+    <string name="filter_unknown">Calls from unknown numbers</string>
     <string name="empty_recents">No recent calls yet</string>
     <string name="empty_missed">No missed calls</string>
     <string name="empty_search">No matching contacts or calls</string>
@@ -53,6 +61,7 @@
     <string name="contact_phone_type_mobile">Mobile</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
     <string name="action_delete">Delete</string>
     <string name="action_call">Call</string>
     <string name="action_message">Message</string>
@@ -63,12 +72,15 @@
     <string name="no_call_history">No call history for this number</string>
 
     <!-- In-Call & Incoming -->
-    <string name="call_state_calling">Calling…</string>
+    <string name="call_state_calling">Dialing</string>
     <string name="call_state_ringing">Incoming call</string>
     <string name="call_state_connecting">Connecting…</string>
     <string name="call_state_holding">On hold</string>
     <string name="call_state_ended">Call ended</string>
     <string name="call_state_disconnecting">Ending…</string>
+    <string name="incall_video">Video call</string>
+    <string name="incall_note">Note</string>
+    <string name="incall_note_hint">Write a quick note during this call…</string>
     <string name="incall_mute">Mute</string>
     <string name="incall_keypad">Keypad</string>
     <string name="incall_speaker">Speaker</string>
@@ -79,11 +91,12 @@
     <string name="incall_record">Record</string>
     <string name="incall_recording">Recording</string>
     <string name="incall_end_call">End Call</string>
-    <string name="incoming_slide_answer">Slide right to answer</string>
-    <string name="incoming_slide_decline">Slide left to decline</string>
+    <string name="incoming_reply_with_message">Reply with message</string>
+    <string name="incoming_slide_answer">Swipe up to answer</string>
+    <string name="incoming_slide_decline">Swipe up to decline</string>
     <string name="incoming_answer">Answer</string>
     <string name="incoming_decline">Decline</string>
-    <string name="quick_reply_title">Quick Reply</string>
+    <string name="quick_reply_title">Reply with message</string>
     <string name="quick_reply_1">Can\'t talk right now. I\'ll call you back.</string>
     <string name="quick_reply_2">In a meeting. Please text me.</string>
     <string name="quick_reply_3">On my way!</string>
@@ -98,7 +111,21 @@
     <string name="recording_restricted_notice">Android restricts two-way call audio capture for non-system apps. Recording captures microphone audio when permitted.</string>
     <string name="recording_permission_needed">Microphone permission is required to record calls.</string>
 
-    <!-- Settings -->
+    <!-- HyperOS Phone Settings -->
+    <string name="settings_call_recording">Call recording</string>
+    <string name="settings_call_forwarding">Call forwarding</string>
+    <string name="settings_call_waiting">Call waiting</string>
+    <string name="settings_incoming_call_settings">Incoming call settings</string>
+    <string name="settings_location">Location</string>
+    <string name="settings_location_desc">Show region or country for phone numbers</string>
+    <string name="settings_auto_answer">Auto-answer</string>
+    <string name="settings_auto_answer_desc">Automatically answer incoming calls</string>
+    <string name="settings_raise_to_answer">Raise to answer</string>
+    <string name="settings_raise_to_answer_desc">Hold device to your ear to answer incoming calls</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_body">Minevra Phone works 100% locally on your device. No ads, no analytics, and no contact or call log data is ever uploaded.</string>
+    <string name="settings_feedback">Feedback</string>
+    <string name="settings_feedback_body">Found an issue or have an idea? Open an issue on GitHub: CoderMing-Studio/Minevra-Phone</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">System</string>
@@ -113,19 +140,21 @@
     <string name="settings_t9_search_desc">Match contact names while dialing numbers</string>
     <string name="settings_section_calls">Calls &amp; Safety</string>
     <string name="settings_auto_record">Auto-record calls</string>
-    <string name="settings_auto_record_desc">Automatically start recording when a call connects (subject to Android OS audio restrictions)</string>
+    <string name="settings_auto_record_desc">Automatically start recording when a call connects</string>
     <string name="settings_recordings">Call recordings</string>
     <string name="settings_recordings_empty">No saved recordings</string>
-    <string name="settings_blocked_numbers">Blocked numbers</string>
+    <string name="settings_blocked_numbers">Call blocklist</string>
     <string name="settings_blocked_empty">No blocked numbers</string>
     <string name="settings_add_blocked">Block a number</string>
     <string name="settings_default_dialer">Default Phone App</string>
-    <string name="settings_default_dialer_active">Minevra Phone is your default dialer</string>
-    <string name="settings_default_dialer_inactive">Tap to set as default phone app</string>
+    <string name="settings_default_dialer_active">Active</string>
+    <string name="settings_default_dialer_inactive">Tap to set as default</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
 
     <!-- App Updates -->
     <string name="settings_section_updates">App Updates</string>
-    <string name="settings_current_version">Current version: v%1$s</string>
+    <string name="settings_current_version">Version v%1$s</string>
     <string name="settings_check_updates">Check for updates</string>
     <string name="settings_checking_updates">Checking GitHub releases…</string>
     <string name="settings_up_to_date">You are on the latest version</string>

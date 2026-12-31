@@ -96,14 +96,21 @@ enum class ThemeMode {
 
 enum class RecentsFilter {
     ALL,
-    MISSED
+    MISSED,
+    OUTGOING,
+    ANSWERED,
+    UNKNOWN_NUMBERS
 }
 
 data class UserSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val dialpadTonesEnabled: Boolean = true,
     val hapticFeedbackEnabled: Boolean = true,
     val t9SearchEnabled: Boolean = true,
     val autoRecordEnabled: Boolean = false,
+    val identifyNumbersEnabled: Boolean = true,
+    val showLocationEnabled: Boolean = true,
+    val autoAnswerEnabled: Boolean = false,
+    val raiseToAnswerEnabled: Boolean = false,
     val preferredSimHandleId: String? = null
 )

@@ -1,9 +1,11 @@
 package com.coderming.minevraphone.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +25,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PeopleOutline
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,23 +70,18 @@ fun ContactsTab(
     bottomPadding: Dp,
     onCallContact: (Contact) -> Unit,
     onOpenContactDetail: (Contact) -> Unit,
-    onCreateNewContact: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    // Group contacts by A-Z / # header and compute scroll index map
     val grouped = remember(contacts) {
         contacts.groupBy { it.indexLetter }
     }
 
     val letterToListIndex = remember(grouped, favorites) {
         val map = HashMap<String, Int>()
-        var idx = 1 // 0 is the "Create New Contact" header row
-        if (favorites.isNotEmpty()) {
-            idx += 1 // favorites card row
-        }
+        var idx = if (favorites.isNotEmpty()) 1 else 0
         for ((letter, list) in grouped) {
             map[letter] = idx
             idx += 1 + list.size
@@ -99,26 +93,10 @@ fun ContactsTab(
 
     Box(modifier = modifier.fillMaxSize()) {
         if (contacts.isEmpty() && favorites.isEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                EmptyStateBox(
-                    icon = Icons.Rounded.PeopleOutline,
-                    message = stringResource(R.string.empty_contacts),
-                    modifier = Modifier.weight(1f)
-                )
-                FilledTonalButton(
-                    onClick = onCreateNewContact,
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.padding(bottom = bottomPadding + 24.dp)
-                ) {
-                    Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.create_new_contact))
-                }
-            }
+            EmptyStateBox(
+                icon = Icons.Rounded.PeopleOutline,
+                message = stringResource(R.string.empty_contacts)
+            )
         } else {
             LazyColumn(
                 state = listState,
@@ -126,59 +104,21 @@ fun ContactsTab(
                     .fillMaxSize()
                     .padding(end = 24.dp),
                 contentPadding = PaddingValues(
-                    start = 14.dp,
+                    start = 16.dp,
                     end = 8.dp,
-                    top = 6.dp,
+                    top = 4.dp,
                     bottom = bottomPadding
                 ),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                // Quick "Create New Contact" action row
-                item(key = "create_new_contact") {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .clickable(onClick = onCreateNewContact),
-                        shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PersonAdd,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Text(
-                                text = stringResource(R.string.create_new_contact),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-
-                // Favorites / Starred Section
+                // Favorites Section at top
                 if (favorites.isNotEmpty()) {
                     item(key = "favorites_section") {
-                        Column(modifier = Modifier.padding(bottom = 10.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .animateItem()
+                                .padding(bottom = 10.dp)
+                        ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
@@ -186,14 +126,14 @@ fun ContactsTab(
                                 Icon(
                                     imageVector = Icons.Rounded.Star,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = stringResource(R.string.favorites_section),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             LazyRow(
@@ -216,23 +156,26 @@ fun ContactsTab(
                     item(key = "header_$letter") {
                         Text(
                             text = letter,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp)
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .animateItem()
+                                .padding(start = 6.dp, top = 10.dp, bottom = 4.dp)
                         )
                     }
                     items(groupContacts, key = { "contact_${it.id}" }) { contact ->
                         ContactListRow(
                             contact = contact,
                             onClick = { onOpenContactDetail(contact) },
-                            onCall = { onCallContact(contact) }
+                            onCall = { onCallContact(contact) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
             }
 
-            // MIUI / HyperOS Alphabetical Fast-Scroll Index Rail on Right Edge
+            // HyperOS Right-Edge Vertical A-Z Fast-Scroll Index Rail
             AlphabetFastScrollRail(
                 letters = AlphabetIndex,
                 activeLetter = activeRailLetter,
@@ -250,24 +193,24 @@ fun ContactsTab(
                     .padding(end = 4.dp, top = 12.dp, bottom = bottomPadding)
             )
 
-            // Floating Letter Bubble while scrubbing the rail
+            // Smooth Spring Floating Letter Bubble while dragging A-Z rail
             AnimatedVisibility(
                 visible = activeRailLetter != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = scaleIn(spring(stiffness = 500f)) + fadeIn(),
+                exit = scaleOut() + fadeOut(),
                 modifier = Modifier.align(Alignment.Center)
             ) {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    shadowElevation = 8.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shadowElevation = 10.dp,
                     modifier = Modifier.size(68.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = activeRailLetter.orEmpty(),
                             style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onPrimary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -283,7 +226,7 @@ private fun FavoriteContactCard(
 ) {
     Surface(
         modifier = Modifier
-            .width(86.dp)
+            .width(84.dp)
             .clip(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(22.dp),
@@ -293,7 +236,7 @@ private fun FavoriteContactCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ContactAvatar(name = contact.displayName, size = 48.dp)
+            ContactAvatar(name = contact.displayName, size = 46.dp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = contact.displayName,
@@ -310,10 +253,11 @@ private fun FavoriteContactCard(
 private fun ContactListRow(
     contact: Contact,
     onClick: () -> Unit,
-    onCall: () -> Unit
+    onCall: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick),
@@ -323,10 +267,10 @@ private fun ContactListRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 9.dp),
+                .padding(horizontal = 6.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ContactAvatar(name = contact.displayName, size = 44.dp)
+            ContactAvatar(name = contact.displayName, size = 42.dp)
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -352,7 +296,7 @@ private fun ContactListRow(
                     Icon(
                         imageVector = Icons.Rounded.Call,
                         contentDescription = stringResource(R.string.action_call),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -397,9 +341,9 @@ private fun AlphabetFastScrollRail(
                 text = letter,
                 fontSize = 10.sp,
                 lineHeight = 11.sp,
-                fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.SemiBold,
+                fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Medium,
                 color = if (isActive) {
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.onBackground
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
                 },

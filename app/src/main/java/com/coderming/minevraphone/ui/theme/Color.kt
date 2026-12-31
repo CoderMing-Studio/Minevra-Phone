@@ -2,41 +2,43 @@ package com.coderming.minevraphone.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Xiaomi HyperOS Messaging & Dialer Signature Green Palette
+// Xiaomi HyperOS AMOLED Monochrome Palette + Restraint Semantic Accents
 val HyperGreen = Color(0xFF26C958)
-val HyperGreenDark = Color(0xFF1BA946)
-val HyperGreenLight = Color(0xFF4BE079)
-val HyperGreenDeep = Color(0xFF0E5E27)
-val HyperGreenSoft = Color(0xFFE6F9EC)
-val HyperGreenMist = Color(0xFFF2FBF5)
-val HyperGreenTintDark = Color(0xFF122B1A)
+val HyperGreenDark = Color(0xFF18A847)
+val HyperBlueCheck = Color(0xFF2196F3)
 
-// Light Mode Surfaces & Neutral Monochrome Ink
-val LightBackground = Color(0xFFFFFFFF)
-val LightSurface = Color(0xFFF7F7F8)
-val LightSurfaceElevated = Color(0xFFFFFFFF)
-val LightSurfaceContainer = Color(0xFFF0F0F2)
-val LightOnBackground = Color(0xFF111111)
-val LightOnSurfaceVariant = Color(0xFF76767A)
-val LightOutline = Color(0xFFE5E5EA)
-
-// Dark Mode Surfaces & Neutral Monochrome Ink (True OLED Black like HyperOS Messaging)
+// Dark Mode (True AMOLED Black + Layered Dark Gray Cards)
 val DarkBackground = Color(0xFF000000)
-val DarkSurface = Color(0xFF111112)
-val DarkSurfaceElevated = Color(0xFF1C1C1E)
-val DarkSurfaceContainer = Color(0xFF242426)
+val DarkSurface = Color(0xFF141416)
+val DarkSurfaceCard = Color(0xFF1C1C1E)
+val DarkSurfaceElevated = Color(0xFF242426)
+val DarkSurfacePillActive = Color(0xFF343438)
+val DarkFloatingBar = Color(0xE81C1C1E)
 val DarkOnBackground = Color(0xFFFFFFFF)
 val DarkOnSurfaceVariant = Color(0xFF8E8E93)
+val DarkDivider = Color(0x1FFFFFFF)
 val DarkOutline = Color(0xFF2C2C2E)
 
-// Neutral Avatar Tones (matching HyperOS Messaging)
-val AvatarNeutralDark = Color(0xFF5C5C5E)
+// Light Mode (Crisp White + Soft Neutral Gray Cards)
+val LightBackground = Color(0xFFFFFFFF)
+val LightSurface = Color(0xFFF6F6F8)
+val LightSurfaceCard = Color(0xFFF2F2F5)
+val LightSurfaceElevated = Color(0xFFEAEAEF)
+val LightSurfacePillActive = Color(0xFFE2E2E8)
+val LightFloatingBar = Color(0xF0F4F4F7)
+val LightOnBackground = Color(0xFF111111)
+val LightOnSurfaceVariant = Color(0xFF76767A)
+val LightDivider = Color(0x1A000000)
+val LightOutline = Color(0xFFE3E3E8)
+
+// Neutral Avatar Tones
+val AvatarNeutralDark = Color(0xFF4A4A4E)
 val AvatarNeutralLight = Color(0xFFB8B8BD)
 
-// Semantic Call Action Colors
-val CallAcceptGreen = Color(0xFF26C958)
-val CallDeclineRed = Color(0xFFE53935)
-val MissedCallRed = Color(0xFFE53935)
-val OutgoingGreen = Color(0xFF26C958)
-val IncomingNeutral = Color(0xFF8E8E93)
+// Semantic Telecom Colors (ONLY for call answer/dial, decline/end, missed, recording)
+val CallAcceptGreen = Color(0xFF1EB954)
+val CallDeclineRed = Color(0xFFE52525)
+val MissedCallRed = Color(0xFFEF4444)
+val OutgoingNeutral = Color(0xFF98989D)
+val IncomingNeutral = Color(0xFF98989D)
 val RecordingRed = Color(0xFFEF4444)

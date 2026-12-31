@@ -62,7 +62,7 @@ import com.coderming.minevraphone.ui.components.ContactAvatar
 import com.coderming.minevraphone.ui.components.FormatUtils
 import com.coderming.minevraphone.ui.theme.IncomingNeutral
 import com.coderming.minevraphone.ui.theme.MissedCallRed
-import com.coderming.minevraphone.ui.theme.OutgoingGreen
+import com.coderming.minevraphone.ui.theme.OutgoingNeutral
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -314,7 +314,7 @@ private fun CallHistoryEntryCard(
 ) {
     val (icon, tint, labelRes) = when (entry.type) {
         CallType.INCOMING -> Triple(Icons.AutoMirrored.Rounded.CallReceived, IncomingNeutral, R.string.call_type_incoming)
-        CallType.OUTGOING -> Triple(Icons.AutoMirrored.Rounded.CallMade, OutgoingGreen, R.string.call_type_outgoing)
+        CallType.OUTGOING -> Triple(Icons.AutoMirrored.Rounded.CallMade, OutgoingNeutral, R.string.call_type_outgoing)
         CallType.MISSED -> Triple(Icons.AutoMirrored.Rounded.CallMissed, MissedCallRed, R.string.call_type_missed)
         CallType.REJECTED -> Triple(Icons.Rounded.Block, MissedCallRed, R.string.call_type_rejected)
         CallType.BLOCKED -> Triple(Icons.Rounded.Block, MissedCallRed, R.string.call_type_blocked)

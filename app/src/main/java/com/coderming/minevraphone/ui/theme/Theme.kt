@@ -16,15 +16,15 @@ import androidx.core.view.WindowCompat
 import com.coderming.minevraphone.data.model.ThemeMode
 
 private val LightColors = lightColorScheme(
-    primary = HyperGreen,
+    primary = Color(0xFF111111),
     onPrimary = Color.White,
-    primaryContainer = HyperGreenSoft,
-    onPrimaryContainer = HyperGreenDeep,
-    secondary = HyperGreenDark,
+    primaryContainer = LightSurfaceElevated,
+    onPrimaryContainer = Color(0xFF111111),
+    secondary = Color(0xFF3A3A3C),
     onSecondary = Color.White,
-    secondaryContainer = HyperGreenMist,
-    onSecondaryContainer = HyperGreenDeep,
-    tertiary = HyperGreenLight,
+    secondaryContainer = LightSurfaceCard,
+    onSecondaryContainer = Color(0xFF111111),
+    tertiary = HyperBlueCheck,
     onTertiary = Color.White,
     background = LightBackground,
     onBackground = LightOnBackground,
@@ -33,25 +33,25 @@ private val LightColors = lightColorScheme(
     surfaceVariant = LightSurface,
     onSurfaceVariant = LightOnSurfaceVariant,
     surfaceContainerLow = LightSurface,
-    surfaceContainer = LightSurfaceContainer,
+    surfaceContainer = LightSurfaceCard,
     surfaceContainerHigh = LightSurfaceElevated,
     outline = LightOutline,
-    outlineVariant = LightOutline,
+    outlineVariant = LightDivider,
     error = CallDeclineRed,
     onError = Color.White
 )
 
 private val DarkColors = darkColorScheme(
-    primary = HyperGreen,
-    onPrimary = Color.White,
-    primaryContainer = HyperGreenTintDark,
-    onPrimaryContainer = HyperGreenLight,
-    secondary = HyperGreenDark,
-    onSecondary = Color.White,
-    secondaryContainer = DarkSurfaceElevated,
-    onSecondaryContainer = HyperGreenLight,
-    tertiary = HyperGreenLight,
-    onTertiary = Color.Black,
+    primary = Color.White,
+    onPrimary = Color.Black,
+    primaryContainer = DarkSurfaceElevated,
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFFD1D1D6),
+    onSecondary = Color.Black,
+    secondaryContainer = DarkSurfaceCard,
+    onSecondaryContainer = Color.White,
+    tertiary = HyperBlueCheck,
+    onTertiary = Color.White,
     background = DarkBackground,
     onBackground = DarkOnBackground,
     surface = DarkBackground,
@@ -59,10 +59,10 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = DarkSurface,
     onSurfaceVariant = DarkOnSurfaceVariant,
     surfaceContainerLow = DarkSurface,
-    surfaceContainer = DarkSurfaceElevated,
-    surfaceContainerHigh = DarkSurfaceContainer,
+    surfaceContainer = DarkSurfaceCard,
+    surfaceContainerHigh = DarkSurfaceElevated,
     outline = DarkOutline,
-    outlineVariant = DarkOutline,
+    outlineVariant = DarkDivider,
     error = CallDeclineRed,
     onError = Color.White
 )
@@ -76,7 +76,7 @@ val MinevraShapes = Shapes(
 
 @Composable
 fun MinevraPhoneTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeMode: ThemeMode = ThemeMode.DARK,
     forceDarkStatusIcons: Boolean? = null,
     content: @Composable () -> Unit
 ) {
