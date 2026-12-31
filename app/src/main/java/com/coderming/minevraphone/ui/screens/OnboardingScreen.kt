@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import com.coderming.minevraphone.R
 import com.coderming.minevraphone.ui.theme.CallAcceptGreen
@@ -64,6 +66,7 @@ fun OnboardingScreen(
     hasPermissions: Boolean,
     onRequestDefaultDialer: () -> Unit,
     onOpenDefaultAppsSettings: () -> Unit,
+    onOpenAppInfoSettings: () -> Unit,
     onRequestPermissions: () -> Unit
 ) {
     var revealed by remember { mutableStateOf(false) }
@@ -78,10 +81,11 @@ fun OnboardingScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             AnimatedVisibility(
                 visible = revealed,
@@ -90,8 +94,8 @@ fun OnboardingScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         modifier = Modifier
-                            .size(84.dp)
-                            .clip(RoundedCornerShape(26.dp))
+                            .size(80.dp)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(Brush.linearGradient(listOf(HyperGreen, HyperGreenDark))),
                         contentAlignment = Alignment.Center
                     ) {
@@ -99,11 +103,11 @@ fun OnboardingScreen(
                             imageVector = Icons.Rounded.Call,
                             contentDescription = null,
                             tint = Color.White,
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(38.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(22.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     Text(
                         text = stringResource(R.string.onboarding_title),
@@ -113,7 +117,7 @@ fun OnboardingScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
                         text = stringResource(R.string.onboarding_subtitle),
@@ -125,7 +129,7 @@ fun OnboardingScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Mandatory Step 1: Default Phone App
             OnboardingRequirementCard(
@@ -141,7 +145,42 @@ fun OnboardingScreen(
                 onAction = onRequestDefaultDialer
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Android 14/15 Sideload Restricted Settings Helper Card
+            if (!isDefaultDialer) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboarding_restricted_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        FilledTonalButton(
+                            onClick = onOpenAppInfoSettings,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.action_allow_restricted_settings),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // Step 2: Runtime Permissions
             OnboardingRequirementCard(
@@ -157,7 +196,7 @@ fun OnboardingScreen(
                 onAction = onRequestPermissions
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Primary mandatory enforcement button (no skip!)
             val interactionSource = remember { MutableInteractionSource() }
@@ -173,7 +212,7 @@ fun OnboardingScreen(
                 interactionSource = interactionSource,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(54.dp)
                     .scale(btnScale),
                 shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -188,7 +227,7 @@ fun OnboardingScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             TextButton(onClick = onOpenDefaultAppsSettings) {
                 Text(

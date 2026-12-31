@@ -18,6 +18,8 @@
     <string name="onboarding_permissions_done">İzinler verildi</string>
     <string name="action_set_default">Varsayılan Yap</string>
     <string name="action_open_default_apps_settings">Varsayılan Uygulama Ayarlarını Aç</string>
+    <string name="action_allow_restricted_settings">Kısıtlanmış Ayarlara İzin Ver (Uygulama Bilgisi)</string>
+    <string name="onboarding_restricted_hint">Minevra Phone gri görünüyorsa: Uygulama Bilgisi → sağ üst ⋮ (veya sayfa altı) → Kısıtlanmış ayarlara izin ver.</string>
     <string name="action_grant_permissions">İzinleri Ver</string>
     <string name="action_continue">Çeviriciye Geç</string>
     <string name="action_skip_for_now">Şimdilik geç</string>

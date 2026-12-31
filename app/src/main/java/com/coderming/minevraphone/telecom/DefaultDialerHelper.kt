@@ -63,6 +63,15 @@ object DefaultDialerHelper {
         }
     }
 
+    fun createAppDetailsSettingsIntent(context: Context): Intent {
+        return Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            android.net.Uri.fromParts("package", context.packageName, null)
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
     fun hasCorePermissions(context: Context): Boolean {
         val essential = listOf(
             Manifest.permission.CALL_PHONE,

@@ -104,6 +104,9 @@ class MainActivity : ComponentActivity() {
                                 onOpenDefaultAppsSettings = {
                                     runCatching { startActivity(DefaultDialerHelper.createDefaultAppsSettingsIntent()) }
                                 },
+                                onOpenAppInfoSettings = {
+                                    runCatching { startActivity(DefaultDialerHelper.createAppDetailsSettingsIntent(this@MainActivity)) }
+                                },
                                 onRequestPermissions = {
                                     permissionLauncher.launch(DefaultDialerHelper.corePermissions)
                                 }

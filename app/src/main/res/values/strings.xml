@@ -18,6 +18,8 @@
     <string name="onboarding_permissions_done">Permissions granted</string>
     <string name="action_set_default">Set as Default</string>
     <string name="action_open_default_apps_settings">Open Default Apps Settings</string>
+    <string name="action_allow_restricted_settings">Allow Restricted Settings (App Info)</string>
+    <string name="onboarding_restricted_hint">Greyed out on Android 14/15? Open App Info → tap ⋮ (or bottom) → Allow restricted settings.</string>
     <string name="action_grant_permissions">Grant Permissions</string>
     <string name="action_continue">Continue to Dialer</string>
     <string name="action_skip_for_now">Skip for now</string>
